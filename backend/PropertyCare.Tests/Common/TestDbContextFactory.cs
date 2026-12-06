@@ -8,14 +8,15 @@ public static class TestDbContextFactory
 {
     /// <summary>
     /// Context signed in as the given tenant. Tenant 1 by default, because that is the tenant the
-    /// static seed and <see cref="TestData"/> use.
+    /// static seed and <see cref="TestData"/> use. The user id is only needed where the context
+    /// itself records who did something (the audit log).
     /// </summary>
-    public static DatabaseContext Create(int? tenantId = 1, string? databaseName = null)
+    public static DatabaseContext Create(int? tenantId = 1, string? databaseName = null, int? userId = null)
     {
         var context = new DatabaseContext(
             BuildOptions(databaseName ?? NewDatabaseName()),
             TimeProvider.System,
-            new FakeCurrentUser { TenantId = tenantId });
+            new FakeCurrentUser { TenantId = tenantId, UserId = userId });
 
         // EnsureCreated also applies the HasData seed (tenant, roles, statuses, priorities...).
         context.Database.EnsureCreated();

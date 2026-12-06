@@ -6,6 +6,7 @@ using PropertyCare.Domain.Entities.Facilities;
 using PropertyCare.Domain.Entities.Identity;
 using PropertyCare.Domain.Entities.Maintenance;
 using PropertyCare.Domain.Entities.System;
+using PropertyCare.Infrastructure.Database.Auditing;
 using PropertyCare.Infrastructure.Database.Seeders;
 
 namespace PropertyCare.Infrastructure.Database;
@@ -57,6 +58,7 @@ public class DatabaseContext : DbContext, IAppDbContext
     public DbSet<NotificationEntity> Notifications => Set<NotificationEntity>();
     public DbSet<JobTypeEntity> JobTypes => Set<JobTypeEntity>();
     public DbSet<ScheduledJobEntity> ScheduledJobs => Set<ScheduledJobEntity>();
+    public DbSet<AuditLogEntity> AuditLogs => Set<AuditLogEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -112,7 +114,29 @@ public class DatabaseContext : DbContext, IAppDbContext
     public override async Task<int> SaveChangesAsync(CancellationToken ct = default)
     {
         StampAuditFields();
-        return await base.SaveChangesAsync(ct);
+
+        var audited = AuditTrail.Collect(ChangeTracker);
+        if (audited.Count == 0)
+            return await base.SaveChangesAsync(ct);
+
+        // Audit rows need the ids of new records, and those exist only after the save. So: save,
+        // build the rows, save again - inside one transaction, so a change never lands without its
+        // audit row. A transaction a handler already opened is used as it is. (The in-memory test
+        // database has no transactions.)
+        await using var transaction = Database.IsRelational() && Database.CurrentTransaction is null
+            ? await Database.BeginTransactionAsync(ct)
+            : null;
+
+        var result = await base.SaveChangesAsync(ct);
+
+        AuditLogs.AddRange(await AuditTrail.BuildAsync(
+            this, audited, _currentUser.UserId, _clock.GetUtcNow().UtcDateTime, ct));
+        await base.SaveChangesAsync(ct);
+
+        if (transaction is not null)
+            await transaction.CommitAsync(ct);
+
+        return result;
     }
 
     Task<int> IAppDbContext.SaveChangesAsync(CancellationToken ct)

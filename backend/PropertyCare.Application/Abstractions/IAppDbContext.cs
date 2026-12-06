@@ -34,6 +34,7 @@ public interface IAppDbContext
     DbSet<NotificationEntity> Notifications { get; }
     DbSet<JobTypeEntity> JobTypes { get; }
     DbSet<ScheduledJobEntity> ScheduledJobs { get; }
+    DbSet<AuditLogEntity> AuditLogs { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

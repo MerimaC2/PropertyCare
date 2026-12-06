@@ -30,4 +30,14 @@ public sealed class PageResult<T>
             TotalPages = (int)Math.Ceiling((decimal)total / normalized.PageSize)
         };
     }
+
+    /// <summary>Same page, items converted in memory (for work that SQL cannot do, like reading JSON).</summary>
+    public PageResult<TOut> Map<TOut>(Func<T, TOut> map) => new()
+    {
+        Items = Items.Select(map).ToList().AsReadOnly(),
+        PageSize = PageSize,
+        CurrentPage = CurrentPage,
+        TotalItems = TotalItems,
+        TotalPages = TotalPages
+    };
 }
