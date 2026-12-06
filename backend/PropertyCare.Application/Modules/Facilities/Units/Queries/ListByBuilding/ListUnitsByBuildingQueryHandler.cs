@@ -30,6 +30,7 @@ public sealed class ListUnitsByBuildingQueryHandler
             {
                 Id = u.Id,
                 BuildingId = u.BuildingId,
+                BuildingName = u.Building.Name,
                 Label = u.Label,
                 AssetCount = u.Assets.Count(a => !a.IsDeleted)
             })

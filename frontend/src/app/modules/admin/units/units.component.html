@@ -1,40 +1,79 @@
 <div class="page-header">
   <div>
     <h1>Units</h1>
-    <p>Manage the units of a building.</p>
+    <p>Manage the units of your buildings.</p>
   </div>
-  <button
-    mat-flat-button
-    color="primary"
-    [disabled]="!selectedBuildingId || isSaving"
-    (click)="openCreate()"
-  >
+  <button mat-flat-button color="primary" [disabled]="isSaving" (click)="openCreate()">
     <mat-icon>add</mat-icon>
     New unit
   </button>
 </div>
 
-<div class="filter-bar">
+<!-- Filters: search, building, minimum and maximum asset count, open requests (5 parameters) -->
+<form [formGroup]="filterForm" class="filter-bar" (ngSubmit)="onApplyFilters()">
+  <mat-form-field appearance="outline">
+    <mat-label>Search</mat-label>
+    <input matInput formControlName="search" placeholder="Label or building" />
+  </mat-form-field>
+
   <mat-form-field appearance="outline">
     <mat-label>Building</mat-label>
-    <mat-select [formControl]="buildingControl">
+    <mat-select formControlName="buildingId">
+      <mat-option [value]="null">All</mat-option>
       <mat-option *ngFor="let b of buildings" [value]="b.id">{{ b.name }}</mat-option>
     </mat-select>
   </mat-form-field>
-</div>
+
+  <mat-form-field appearance="outline" class="narrow">
+    <mat-label>Assets from</mat-label>
+    <input matInput type="number" min="0" formControlName="minAssetCount" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="narrow">
+    <mat-label>Assets to</mat-label>
+    <input matInput type="number" min="0" formControlName="maxAssetCount" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Open requests</mat-label>
+    <mat-select formControlName="hasOpenRequests">
+      <mat-option [value]="null">All</mat-option>
+      <mat-option [value]="true">With open requests</mat-option>
+      <mat-option [value]="false">Without open requests</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <div class="filter-actions">
+    <button mat-flat-button color="primary" type="submit">
+      <mat-icon>filter_alt</mat-icon>
+      Apply
+    </button>
+    <button mat-stroked-button type="button" (click)="onResetFilters()">Reset</button>
+  </div>
+</form>
 
 <mat-progress-bar *ngIf="isLoading || isSaving" mode="indeterminate"></mat-progress-bar>
 
-<div class="table-container" *ngIf="selectedBuildingId && units.length > 0">
-  <table mat-table [dataSource]="units">
+<div class="table-container" *ngIf="items.length > 0">
+  <table mat-table [dataSource]="items">
     <ng-container matColumnDef="label">
       <th mat-header-cell *matHeaderCellDef>Label</th>
       <td mat-cell *matCellDef="let u">{{ u.label }}</td>
     </ng-container>
 
+    <ng-container matColumnDef="building">
+      <th mat-header-cell *matHeaderCellDef>Building</th>
+      <td mat-cell *matCellDef="let u">{{ u.buildingName }}</td>
+    </ng-container>
+
     <ng-container matColumnDef="assets">
       <th mat-header-cell *matHeaderCellDef>Assets</th>
       <td mat-cell *matCellDef="let u">{{ u.assetCount }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="openRequests">
+      <th mat-header-cell *matHeaderCellDef>Open requests</th>
+      <td mat-cell *matCellDef="let u">{{ u.openRequestCount }}</td>
     </ng-container>
 
     <ng-container matColumnDef="actions">
@@ -52,14 +91,18 @@
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
   </table>
+
+  <mat-paginator
+    [length]="totalItems"
+    [pageSize]="pageSize"
+    [pageIndex]="currentPage - 1"
+    [pageSizeOptions]="[5, 10, 25, 50]"
+    (page)="onPageChange($event)"
+    showFirstLastButtons
+  ></mat-paginator>
 </div>
 
-<div class="no-data" *ngIf="!isLoading && selectedBuildingId && units.length === 0">
+<div class="no-data" *ngIf="!isLoading && items.length === 0">
   <mat-icon>meeting_room</mat-icon>
-  <p>This building has no units yet.</p>
-</div>
-
-<div class="no-data" *ngIf="!selectedBuildingId">
-  <mat-icon>domain</mat-icon>
-  <p>Select a building to manage its units.</p>
+  <p>No units match the selected filters.</p>
 </div>

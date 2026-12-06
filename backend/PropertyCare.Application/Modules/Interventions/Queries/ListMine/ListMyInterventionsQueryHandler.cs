@@ -1,11 +1,12 @@
 using PropertyCare.Application.Abstractions;
+using PropertyCare.Application.Common;
 using PropertyCare.Application.Common.Exceptions;
 using PropertyCare.Domain.Entities.Maintenance;
 
 namespace PropertyCare.Application.Modules.Interventions.Queries.ListMine;
 
 public sealed class ListMyInterventionsQueryHandler
-    : IRequestHandler<ListMyInterventionsQuery, IReadOnlyList<InterventionDto>>
+    : IRequestHandler<ListMyInterventionsQuery, PageResult<InterventionDto>>
 {
     private readonly IAppDbContext _ctx;
     private readonly IAppCurrentUser _currentUser;
@@ -16,14 +17,38 @@ public sealed class ListMyInterventionsQueryHandler
         _currentUser = currentUser;
     }
 
-    public async Task<IReadOnlyList<InterventionDto>> Handle(
+    public async Task<PageResult<InterventionDto>> Handle(
         ListMyInterventionsQuery request, CancellationToken ct)
     {
         var userId = _currentUser.UserId
             ?? throw new ForbiddenException("User is not authenticated.");
 
-        var items = await _ctx.WorkOrders.AsNoTracking()
-            .Where(w => w.AssignedToUserId == userId && !w.IsDeleted)
+        var query = _ctx.WorkOrders.AsNoTracking()
+            .Where(w => w.AssignedToUserId == userId && !w.IsDeleted);
+
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            var term = request.Search.Trim();
+            query = query.Where(w => w.Request.Title.Contains(term) || w.Request.Building.Name.Contains(term));
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.StatusCode))
+            query = query.Where(w => w.Status.Abrv == request.StatusCode);
+
+        if (request.DateFrom.HasValue)
+        {
+            var from = request.DateFrom.Value.ToDateTime(TimeOnly.MinValue);
+            query = query.Where(w => w.CreatedAtUtc >= from);
+        }
+
+        if (request.DateTo.HasValue)
+        {
+            // The end date is inclusive: everything before midnight of the next day.
+            var toExclusive = request.DateTo.Value.AddDays(1).ToDateTime(TimeOnly.MinValue);
+            query = query.Where(w => w.CreatedAtUtc < toExclusive);
+        }
+
+        var projected = query
             .OrderByDescending(w => w.CreatedAtUtc)
             .Select(w => new InterventionDto
             {
@@ -47,12 +72,14 @@ public sealed class ListMyInterventionsQueryHandler
                         CreatedAtUtc = l.CreatedAtUtc
                     })
                     .ToList()
-            })
-            .ToListAsync(ct);
+            });
 
-        foreach (var item in items)
+        var page = await PageResult<InterventionDto>.FromQueryableAsync(projected, request.Paging, ct);
+
+        // The next statuses come from the transition matrix in code, so they are filled in after the query.
+        foreach (var item in page.Items)
             item.NextStatusCodes = WorkOrderStatusTransitions.NextFrom(item.StatusCode);
 
-        return items;
+        return page;
     }
 }

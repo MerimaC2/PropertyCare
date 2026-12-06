@@ -92,7 +92,7 @@ public class InterventionHandlersTests
         var handler = new ListMyInterventionsQueryHandler(
             ctx, new FakeCurrentUser { UserId = technician.Id, TenantId = 1 });
 
-        var items = await handler.Handle(new ListMyInterventionsQuery(), CancellationToken.None);
+        var items = (await handler.Handle(new ListMyInterventionsQuery(), CancellationToken.None)).Items;
 
         Assert.Equal(2, items.Count);
         Assert.Contains(items, i => !i.StatusIsTerminal);

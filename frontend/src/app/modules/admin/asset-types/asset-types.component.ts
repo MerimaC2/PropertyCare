@@ -1,8 +1,11 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
+import { PageEvent } from '@angular/material/paginator';
 import { AssetTypesApiService } from '../../../api-services/asset-types/asset-types-api.service';
 import { AssetTypeDto } from '../../../api-services/asset-types/asset-types-api.models';
+import { DEFAULT_PAGE_SIZE } from '../../../core/models/paging/page-request';
 import { ToasterService } from '../../../core/services/toaster.service';
 import {
   ConfirmDialogComponent,
@@ -10,7 +13,10 @@ import {
 } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { AssetTypeDialogComponent } from './asset-type-dialog/asset-type-dialog.component';
 
-/** Admin management of asset types (flat CRUD list). */
+/**
+ * Admin management of asset types: paged list with create/edit/delete, filtered by
+ * search term, default SLA range and whether any asset uses the type.
+ */
 @Component({
   selector: 'app-asset-types',
   templateUrl: './asset-types.component.html',
@@ -20,16 +26,29 @@ import { AssetTypeDialogComponent } from './asset-type-dialog/asset-type-dialog.
 export class AssetTypesComponent implements OnInit {
   readonly displayedColumns = ['name', 'sla', 'assets', 'actions'];
 
+  filterForm: FormGroup;
   items: AssetTypeDto[] = [];
   isLoading = false;
   isSaving = false;
 
+  totalItems = 0;
+  pageSize = DEFAULT_PAGE_SIZE;
+  currentPage = 1;
+
   constructor(
+    private formBuilder: FormBuilder,
     private assetTypesApi: AssetTypesApiService,
     private dialog: MatDialog,
     private toaster: ToasterService,
     private cdr: ChangeDetectorRef
-  ) {}
+  ) {
+    this.filterForm = this.formBuilder.group({
+      search: [''],
+      minSlaHours: [null],
+      maxSlaHours: [null],
+      inUse: [null]
+    });
+  }
 
   ngOnInit(): void {
     this.loadData();
@@ -37,18 +56,48 @@ export class AssetTypesComponent implements OnInit {
 
   loadData(): void {
     this.isLoading = true;
-    this.assetTypesApi.list().subscribe({
-      next: items => {
-        this.items = items;
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.isLoading = false;
-        this.cdr.markForCheck();
-        this.toaster.error('Failed to load asset types.');
-      }
-    });
+    const filters = this.filterForm.value;
+
+    this.assetTypesApi
+      .list({
+        paging: { page: this.currentPage, pageSize: this.pageSize },
+        search: filters.search || null,
+        minSlaHours: filters.minSlaHours,
+        maxSlaHours: filters.maxSlaHours,
+        inUse: filters.inUse
+      })
+      .subscribe({
+        next: result => {
+          this.items = result.items;
+          this.totalItems = result.totalItems;
+          this.currentPage = result.currentPage;
+          this.pageSize = result.pageSize;
+          this.isLoading = false;
+          this.cdr.markForCheck();
+        },
+        error: (err: HttpErrorResponse) => {
+          this.isLoading = false;
+          this.cdr.markForCheck();
+          this.toaster.error(this.errorMessage(err, 'Failed to load asset types.'));
+        }
+      });
+  }
+
+  onApplyFilters(): void {
+    this.currentPage = 1;
+    this.loadData();
+  }
+
+  onResetFilters(): void {
+    this.filterForm.reset({ search: '' });
+    this.currentPage = 1;
+    this.loadData();
+  }
+
+  onPageChange(event: PageEvent): void {
+    this.currentPage = event.pageIndex + 1;
+    this.pageSize = event.pageSize;
+    this.loadData();
   }
 
   openCreate(): void {
@@ -133,6 +182,10 @@ export class AssetTypesComponent implements OnInit {
   }
 
   private errorMessage(err: HttpErrorResponse, fallback: string): string {
+    const fieldErrors = err.error?.errors as { field: string; message: string }[] | undefined;
+    if (fieldErrors?.length) {
+      return fieldErrors.map(e => e.message).join(' ');
+    }
     return err.error?.message ?? fallback;
   }
 }

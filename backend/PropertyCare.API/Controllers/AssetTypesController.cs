@@ -1,11 +1,13 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PropertyCare.Application.Common;
 using PropertyCare.Application.Modules.Facilities.AssetTypes;
 using PropertyCare.Application.Modules.Facilities.AssetTypes.Commands.Create;
 using PropertyCare.Application.Modules.Facilities.AssetTypes.Commands.Delete;
 using PropertyCare.Application.Modules.Facilities.AssetTypes.Commands.Update;
 using PropertyCare.Application.Modules.Facilities.AssetTypes.Queries.List;
+using PropertyCare.Application.Modules.Facilities.AssetTypes.Queries.ListPaged;
 using PropertyCare.Domain.Entities.Identity;
 
 namespace PropertyCare.API.Controllers;
@@ -15,9 +17,17 @@ namespace PropertyCare.API.Controllers;
 [Authorize(Roles = UserRoleEntity.Names.Administrator)]
 public sealed class AssetTypesController(ISender sender) : ControllerBase
 {
-    /// <summary>All asset types.</summary>
+    /// <summary>Paged list of asset types with filters.</summary>
     [HttpGet]
-    public async Task<IReadOnlyList<AssetTypeDto>> List(CancellationToken ct)
+    public async Task<PageResult<AssetTypeDto>> List(
+        [FromQuery] ListAssetTypesPagedQuery query, CancellationToken ct)
+    {
+        return await sender.Send(query, ct);
+    }
+
+    /// <summary>All asset types, unpaged (for dropdowns).</summary>
+    [HttpGet("all")]
+    public async Task<IReadOnlyList<AssetTypeDto>> All(CancellationToken ct)
     {
         return await sender.Send(new ListAssetTypesQuery(), ct);
     }
