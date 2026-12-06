@@ -9,6 +9,7 @@ import { UnitsComponent } from './units/units.component';
 import { AssetTypesComponent } from './asset-types/asset-types.component';
 import { AssetsComponent } from './assets/assets.component';
 import { ReportsComponent } from './reports/reports.component';
+import { AuditLogComponent } from './audit-log/audit-log.component';
 import { NotificationsComponent } from '../../shared/components/notifications/notifications.component';
 import { SettingsComponent } from '../../shared/components/settings/settings.component';
 import { RequestDetailsComponent } from '../../shared/components/request-details/request-details.component';
@@ -27,6 +28,7 @@ const routes: Routes = [
       { path: 'asset-types', component: AssetTypesComponent },
       { path: 'map', component: BuildingsMapComponent },
       { path: 'reports', component: ReportsComponent },
+      { path: 'audit-log', component: AuditLogComponent },
       { path: 'notifications', component: NotificationsComponent },
       { path: 'settings', component: SettingsComponent },
       { path: 'requests/:id', component: RequestDetailsComponent }
