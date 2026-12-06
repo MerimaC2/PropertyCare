@@ -5,10 +5,13 @@ import { environment } from '../../../environments/environment';
 import { buildHttpParams } from '../../core/models/build-http-params';
 import { PageResult } from '../../core/models/paging/page-result';
 import {
+  AddRequestCommentCommand,
   CreateMaintenanceRequestCommand,
   ListMyMaintenanceRequestsQuery,
   ListTriageRequestsQuery,
   MyMaintenanceRequestDto,
+  RequestCommentDto,
+  RequestDetailsDto,
   RequestImageDto,
   TriageRequestDto
 } from './maintenance-requests-api.models';
@@ -31,6 +34,19 @@ export class MaintenanceRequestsApiService {
   listForTriage(query: ListTriageRequestsQuery): Observable<PageResult<TriageRequestDto>> {
     const params = buildHttpParams(query as unknown as Record<string, unknown>);
     return this.http.get<PageResult<TriageRequestDto>>(`${this.apiUrl}/triage`, { params });
+  }
+
+  /** Full details of one request; the backend decides by role whether the caller may see it. */
+  getDetails(id: number): Observable<RequestDetailsDto> {
+    return this.http.get<RequestDetailsDto>(`${this.apiUrl}/${id}`);
+  }
+
+  listComments(requestId: number): Observable<RequestCommentDto[]> {
+    return this.http.get<RequestCommentDto[]>(`${this.apiUrl}/${requestId}/comments`);
+  }
+
+  addComment(requestId: number, command: AddRequestCommentCommand): Observable<RequestCommentDto> {
+    return this.http.post<RequestCommentDto>(`${this.apiUrl}/${requestId}/comments`, command);
   }
 
   /** Uploads one photo to a request; emits HTTP events so the caller can track upload progress. */

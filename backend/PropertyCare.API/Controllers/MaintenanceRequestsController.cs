@@ -4,10 +4,13 @@ using Microsoft.AspNetCore.Mvc;
 using PropertyCare.API.Models;
 using PropertyCare.Application.Common;
 using PropertyCare.Application.Modules.MaintenanceRequests;
+using PropertyCare.Application.Modules.MaintenanceRequests.Commands.AddComment;
 using PropertyCare.Application.Modules.MaintenanceRequests.Commands.Create;
 using PropertyCare.Application.Modules.MaintenanceRequests.Commands.UploadImage;
+using PropertyCare.Application.Modules.MaintenanceRequests.Queries.GetDetails;
 using PropertyCare.Application.Modules.MaintenanceRequests.Queries.GetImageContent;
 using PropertyCare.Application.Modules.MaintenanceRequests.Queries.ListForTriage;
+using PropertyCare.Application.Modules.MaintenanceRequests.Queries.ListComments;
 using PropertyCare.Application.Modules.MaintenanceRequests.Queries.ListImages;
 using PropertyCare.Application.Modules.MaintenanceRequests.Queries.ListMy;
 using PropertyCare.Domain.Entities.Identity;
@@ -47,6 +50,35 @@ public sealed class MaintenanceRequestsController(ISender sender) : ControllerBa
         CancellationToken ct)
     {
         return await sender.Send(query, ct);
+    }
+
+    /// <summary>
+    /// Full details of one request. The handler authorizes per role: the reporter who created it,
+    /// an administrator of its tenant, or the technician assigned to its work order.
+    /// </summary>
+    [HttpGet("{id:int}")]
+    [Authorize]
+    public async Task<RequestDetailsDto> GetDetails(int id, CancellationToken ct)
+    {
+        return await sender.Send(new GetRequestDetailsQuery { Id = id }, ct);
+    }
+
+    /// <summary>Comments on a request, oldest first (same access rule as the details).</summary>
+    [HttpGet("{id:int}/comments")]
+    [Authorize]
+    public async Task<IReadOnlyList<RequestCommentDto>> ListComments(int id, CancellationToken ct)
+    {
+        return await sender.Send(new ListRequestCommentsQuery { RequestId = id }, ct);
+    }
+
+    /// <summary>Adds a comment to a request the current user may see.</summary>
+    [HttpPost("{id:int}/comments")]
+    [Authorize]
+    public async Task<RequestCommentDto> AddComment(
+        int id, [FromBody] AddRequestCommentCommand command, CancellationToken ct)
+    {
+        command.RequestId = id;
+        return await sender.Send(command, ct);
     }
 
     /// <summary>Attaches a photo to one of the reporter's own requests (multipart upload).</summary>

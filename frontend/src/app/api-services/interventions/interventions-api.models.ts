@@ -7,6 +7,7 @@ export interface WorkLogDto {
 
 export interface InterventionDto {
   workOrderId: number;
+  requestId: number;
   requestTitle: string;
   buildingName: string;
   statusName: string;

@@ -1,1 +1,14 @@
 @use '../../../shared/styles/page' as *;
+
+.title-link {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.actions-cell {
+  white-space: nowrap;
+}

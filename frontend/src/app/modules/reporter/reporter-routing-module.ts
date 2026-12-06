@@ -4,6 +4,7 @@ import { ReporterLayoutComponent } from './layout/reporter-layout.component';
 import { MyRequestsComponent } from './my-requests/my-requests.component';
 import { RequestCreateComponent } from './request-create/request-create.component';
 import { NotificationsComponent } from '../../shared/components/notifications/notifications.component';
+import { RequestDetailsComponent } from '../../shared/components/request-details/request-details.component';
 
 const routes: Routes = [
   {
@@ -13,7 +14,8 @@ const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'my-requests' },
       { path: 'my-requests', component: MyRequestsComponent },
       { path: 'new-request', component: RequestCreateComponent },
-      { path: 'notifications', component: NotificationsComponent }
+      { path: 'notifications', component: NotificationsComponent },
+      { path: 'requests/:id', component: RequestDetailsComponent }
     ]
   }
 ];

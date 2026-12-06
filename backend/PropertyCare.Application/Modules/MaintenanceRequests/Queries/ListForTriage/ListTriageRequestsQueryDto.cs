@@ -4,6 +4,7 @@ public sealed class ListTriageRequestsQueryDto
 {
     public int Id { get; init; }
     public string Title { get; init; } = null!;
+    public string Description { get; init; } = null!;
     public string BuildingName { get; init; } = null!;
     public string? UnitLabel { get; init; }
     public string PriorityName { get; init; } = null!;

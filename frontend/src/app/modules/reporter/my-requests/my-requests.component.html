@@ -71,7 +71,9 @@
     <ng-container matColumnDef="title">
       <th mat-header-cell *matHeaderCellDef>Title</th>
       <td mat-cell *matCellDef="let item">
-        <strong>{{ item.title }}</strong>
+        <a class="title-link" [routerLink]="['/reporter/requests', item.id]">
+          <strong>{{ item.title }}</strong>
+        </a>
       </td>
     </ng-container>
 
@@ -108,7 +110,15 @@
 
     <ng-container matColumnDef="photos">
       <th mat-header-cell *matHeaderCellDef></th>
-      <td mat-cell *matCellDef="let item">
+      <td mat-cell *matCellDef="let item" class="actions-cell">
+        <a
+          mat-icon-button
+          [routerLink]="['/reporter/requests', item.id]"
+          matTooltip="Open details"
+          aria-label="Open details"
+        >
+          <mat-icon>open_in_new</mat-icon>
+        </a>
         <button
           mat-icon-button
           type="button"

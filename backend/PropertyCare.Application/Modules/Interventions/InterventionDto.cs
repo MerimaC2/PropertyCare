@@ -4,6 +4,7 @@ namespace PropertyCare.Application.Modules.Interventions;
 public sealed class InterventionDto
 {
     public int WorkOrderId { get; set; }
+    public int RequestId { get; set; }
     public string RequestTitle { get; set; } = null!;
     public string BuildingName { get; set; } = null!;
     public string StatusName { get; set; } = null!;

@@ -1,0 +1,141 @@
+<div class="page-header">
+  <div>
+    <button mat-button type="button" class="back" (click)="back()">
+      <mat-icon>arrow_back</mat-icon>
+      Back
+    </button>
+    <h1>{{ details?.title ?? 'Request details' }}</h1>
+    <p *ngIf="details">
+      Reported by {{ details.createdByName }} &middot; {{ details.createdAtUtc | date: 'medium' }}
+    </p>
+  </div>
+  <div class="chips" *ngIf="details">
+    <span [class]="priorityClass(details.priorityAbrv)">{{ details.priorityName }}</span>
+    <span [class]="statusClass(details.statusAbrv)">{{ details.statusName }}</span>
+  </div>
+</div>
+
+<mat-progress-bar *ngIf="isLoading" mode="indeterminate"></mat-progress-bar>
+
+<div class="no-data" *ngIf="notFound">
+  <mat-icon>search_off</mat-icon>
+  <p>This request does not exist or you do not have access to it.</p>
+</div>
+
+<div class="details-grid" *ngIf="details">
+  <div class="main-column">
+    <mat-card class="section">
+      <h2>Description</h2>
+      <p class="description">{{ details.description }}</p>
+
+      <dl class="facts">
+        <dt>Building</dt>
+        <dd>
+          {{ details.buildingName }}
+          <span class="muted" *ngIf="details.buildingAddress">({{ details.buildingAddress }})</span>
+        </dd>
+        <dt>Unit</dt>
+        <dd>{{ details.unitLabel || '-' }}</dd>
+        <dt>Asset</dt>
+        <dd>{{ details.assetName || '-' }}</dd>
+      </dl>
+    </mat-card>
+
+    <mat-card class="section">
+      <h2>Photos</h2>
+      <div class="photo-grid" *ngIf="photos.length > 0">
+        <button
+          type="button"
+          class="photo"
+          *ngFor="let photo of photos"
+          [matTooltip]="photo.image.fileName"
+          (click)="openPhoto(photo)"
+        >
+          <img [src]="photo.objectUrl" [alt]="photo.image.fileName" />
+        </button>
+      </div>
+      <p class="muted" *ngIf="details.images.length === 0">No photos were attached.</p>
+    </mat-card>
+
+    <mat-card class="section">
+      <h2>Comments</h2>
+      <div class="comments" *ngIf="details.comments.length > 0">
+        <div class="comment" *ngFor="let comment of details.comments" [class.mine]="comment.isMine">
+          <div class="comment-meta">
+            <strong>{{ comment.authorName }}</strong>
+            <span class="muted">{{ comment.authorRole }} &middot; {{ comment.createdAtUtc | date: 'short' }}</span>
+          </div>
+          <p>{{ comment.text }}</p>
+        </div>
+      </div>
+      <p class="muted" *ngIf="details.comments.length === 0">No comments yet.</p>
+
+      <form class="comment-form" #commentForm="ngForm" (ngSubmit)="addComment(commentForm)">
+        <mat-form-field appearance="outline" class="comment-field">
+          <mat-label>Add a comment</mat-label>
+          <textarea
+            matInput
+            rows="2"
+            [formControl]="commentControl"
+            [maxlength]="commentMaxLength"
+          ></textarea>
+          <mat-hint align="end">{{ commentControl.value.length }} / {{ commentMaxLength }}</mat-hint>
+        </mat-form-field>
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="commentControl.invalid || !commentControl.value.trim() || isSavingComment"
+        >
+          <mat-icon>send</mat-icon>
+          Send
+        </button>
+      </form>
+    </mat-card>
+  </div>
+
+  <div class="side-column">
+    <mat-card class="section">
+      <h2>Work order</h2>
+      <ng-container *ngIf="details.workOrder as workOrder; else noWorkOrder">
+        <dl class="facts">
+          <dt>Technician</dt>
+          <dd>{{ workOrder.technicianName }}</dd>
+          <dt>Status</dt>
+          <dd>{{ workOrder.statusName }}</dd>
+          <dt>Time logged</dt>
+          <dd>{{ workOrder.totalMinutes }} min</dd>
+          <dt>Assigned</dt>
+          <dd>{{ workOrder.createdAtUtc | date: 'short' }}</dd>
+        </dl>
+        <div class="assignment-note" *ngIf="workOrder.note">
+          <mat-icon>sticky_note_2</mat-icon>
+          <span>{{ workOrder.note }}</span>
+        </div>
+      </ng-container>
+      <ng-template #noWorkOrder>
+        <p class="muted">Not assigned yet.</p>
+      </ng-template>
+    </mat-card>
+
+    <mat-card class="section">
+      <h2>Status timeline</h2>
+      <ol class="timeline">
+        <li *ngFor="let step of details.history">
+          <div class="timeline-title">
+            <ng-container *ngIf="step.fromStatusName">{{ step.fromStatusName }} &rarr; </ng-container>
+            <strong>{{ step.toStatusName }}</strong>
+          </div>
+          <div class="muted">{{ step.changedByName }} &middot; {{ step.createdAtUtc | date: 'short' }}</div>
+          <div class="timeline-note" *ngIf="step.note">{{ step.note }}</div>
+        </li>
+      </ol>
+    </mat-card>
+
+    <mat-card class="section qr" *ngIf="qrDataUrl">
+      <h2>QR code</h2>
+      <img [src]="qrDataUrl" alt="QR code linking to this request" />
+      <p class="muted">Scan to open this request.</p>
+    </mat-card>
+  </div>
+</div>

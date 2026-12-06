@@ -81,7 +81,12 @@
     <ng-container matColumnDef="title">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>Title</th>
       <td mat-cell *matCellDef="let item">
-        <strong>{{ item.title }}</strong>
+        <a class="title-link" [routerLink]="['/admin/requests', item.id]">
+          <strong>{{ item.title }}</strong>
+        </a>
+        <div class="cell-subtext description" [matTooltip]="item.description">
+          {{ item.description }}
+        </div>
         <div class="cell-subtext" *ngIf="item.unitLabel">{{ item.unitLabel }}</div>
       </td>
     </ng-container>
@@ -125,16 +130,26 @@
     <ng-container matColumnDef="actions">
       <th mat-header-cell *matHeaderCellDef></th>
       <td mat-cell *matCellDef="let item">
-        <button
-          mat-stroked-button
-          color="primary"
-          (click)="onAssign(item)"
-          [disabled]="!canAssign(item)"
-          [matTooltip]="canAssign(item) ? 'Assign a technician' : 'Already assigned or closed'"
-        >
-          <mat-icon>person_add</mat-icon>
-          Assign
-        </button>
+        <div class="row-actions">
+          <a
+            mat-icon-button
+            [routerLink]="['/admin/requests', item.id]"
+            matTooltip="Open details"
+            aria-label="Open details"
+          >
+            <mat-icon>open_in_new</mat-icon>
+          </a>
+          <button
+            mat-stroked-button
+            color="primary"
+            (click)="onAssign(item)"
+            [disabled]="!canAssign(item)"
+            [matTooltip]="canAssign(item) ? 'Assign a technician' : 'Already assigned or closed'"
+          >
+            <mat-icon>person_add</mat-icon>
+            Assign
+          </button>
+        </div>
       </td>
     </ng-container>
 
