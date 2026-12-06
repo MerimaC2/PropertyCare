@@ -7,6 +7,7 @@ using PropertyCare.Domain.Entities.Identity;
 using PropertyCare.Infrastructure.Auth;
 using PropertyCare.Infrastructure.Database;
 using PropertyCare.Infrastructure.Database.Seeders;
+using PropertyCare.Infrastructure.Export;
 using PropertyCare.Infrastructure.Reports;
 
 namespace PropertyCare.Infrastructure;
@@ -45,6 +46,9 @@ public static class DependencyInjection
         QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
         services.AddSingleton(config.GetSection(ReportOptions.SectionName).Get<ReportOptions>() ?? new ReportOptions());
         services.AddSingleton<IReportPdfRenderer, QuestPdfReportRenderer>();
+
+        // CSV / Excel exports (Excel with ClosedXML, MIT license)
+        services.AddSingleton<ITableExportWriter, TableExportWriter>();
 
         return services;
     }
