@@ -27,6 +27,7 @@ export class UnitsComponent implements OnInit {
   buildings: BuildingDto[] = [];
   units: UnitDto[] = [];
   isLoading = false;
+  isSaving = false;
 
   constructor(
     private buildingsApi: BuildingsApiService,
@@ -86,13 +87,19 @@ export class UnitsComponent implements OnInit {
         if (!result) {
           return;
         }
+        this.isSaving = true;
+        this.cdr.markForCheck();
         this.unitsApi.create({ buildingId, label: result.label }).subscribe({
           next: () => {
+            this.isSaving = false;
             this.toaster.success('Unit created.');
             this.loadUnits();
           },
-          error: (err: HttpErrorResponse) =>
-            this.toaster.error(this.errorMessage(err, 'Failed to create unit.'))
+          error: (err: HttpErrorResponse) => {
+            this.isSaving = false;
+            this.cdr.markForCheck();
+            this.toaster.error(this.errorMessage(err, 'Failed to create unit.'));
+          }
         });
       });
   }
@@ -105,13 +112,19 @@ export class UnitsComponent implements OnInit {
         if (!result) {
           return;
         }
+        this.isSaving = true;
+        this.cdr.markForCheck();
         this.unitsApi.update(unit.id, { label: result.label }).subscribe({
           next: () => {
+            this.isSaving = false;
             this.toaster.success('Unit updated.');
             this.loadUnits();
           },
-          error: (err: HttpErrorResponse) =>
-            this.toaster.error(this.errorMessage(err, 'Failed to update unit.'))
+          error: (err: HttpErrorResponse) => {
+            this.isSaving = false;
+            this.cdr.markForCheck();
+            this.toaster.error(this.errorMessage(err, 'Failed to update unit.'));
+          }
         });
       });
   }
@@ -130,13 +143,19 @@ export class UnitsComponent implements OnInit {
         if (!confirmed) {
           return;
         }
+        this.isSaving = true;
+        this.cdr.markForCheck();
         this.unitsApi.delete(unit.id).subscribe({
           next: () => {
+            this.isSaving = false;
             this.toaster.success('Unit deleted.');
             this.loadUnits();
           },
-          error: (err: HttpErrorResponse) =>
-            this.toaster.error(this.errorMessage(err, 'Failed to delete unit.'))
+          error: (err: HttpErrorResponse) => {
+            this.isSaving = false;
+            this.cdr.markForCheck();
+            this.toaster.error(this.errorMessage(err, 'Failed to delete unit.'));
+          }
         });
       });
   }

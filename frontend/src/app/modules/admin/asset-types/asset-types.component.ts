@@ -22,6 +22,7 @@ export class AssetTypesComponent implements OnInit {
 
   items: AssetTypeDto[] = [];
   isLoading = false;
+  isSaving = false;
 
   constructor(
     private assetTypesApi: AssetTypesApiService,
@@ -58,13 +59,19 @@ export class AssetTypesComponent implements OnInit {
         if (!command) {
           return;
         }
+        this.isSaving = true;
+        this.cdr.markForCheck();
         this.assetTypesApi.create(command).subscribe({
           next: () => {
+            this.isSaving = false;
             this.toaster.success('Asset type created.');
             this.loadData();
           },
-          error: (err: HttpErrorResponse) =>
-            this.toaster.error(this.errorMessage(err, 'Failed to create asset type.'))
+          error: (err: HttpErrorResponse) => {
+            this.isSaving = false;
+            this.cdr.markForCheck();
+            this.toaster.error(this.errorMessage(err, 'Failed to create asset type.'));
+          }
         });
       });
   }
@@ -77,13 +84,19 @@ export class AssetTypesComponent implements OnInit {
         if (!command) {
           return;
         }
+        this.isSaving = true;
+        this.cdr.markForCheck();
         this.assetTypesApi.update(assetType.id, command).subscribe({
           next: () => {
+            this.isSaving = false;
             this.toaster.success('Asset type updated.');
             this.loadData();
           },
-          error: (err: HttpErrorResponse) =>
-            this.toaster.error(this.errorMessage(err, 'Failed to update asset type.'))
+          error: (err: HttpErrorResponse) => {
+            this.isSaving = false;
+            this.cdr.markForCheck();
+            this.toaster.error(this.errorMessage(err, 'Failed to update asset type.'));
+          }
         });
       });
   }
@@ -102,13 +115,19 @@ export class AssetTypesComponent implements OnInit {
         if (!confirmed) {
           return;
         }
+        this.isSaving = true;
+        this.cdr.markForCheck();
         this.assetTypesApi.delete(assetType.id).subscribe({
           next: () => {
+            this.isSaving = false;
             this.toaster.success('Asset type deleted.');
             this.loadData();
           },
-          error: (err: HttpErrorResponse) =>
-            this.toaster.error(this.errorMessage(err, 'Failed to delete asset type.'))
+          error: (err: HttpErrorResponse) => {
+            this.isSaving = false;
+            this.cdr.markForCheck();
+            this.toaster.error(this.errorMessage(err, 'Failed to delete asset type.'));
+          }
         });
       });
   }

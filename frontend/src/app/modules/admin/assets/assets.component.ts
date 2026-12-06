@@ -35,6 +35,7 @@ export class AssetsComponent implements OnInit {
   assets: AssetDto[] = [];
   assetTypes: AssetTypeDto[] = [];
   isLoading = false;
+  isSaving = false;
 
   constructor(
     private buildingsApi: BuildingsApiService,
@@ -129,15 +130,21 @@ export class AssetsComponent implements OnInit {
         if (!result) {
           return;
         }
+        this.isSaving = true;
+        this.cdr.markForCheck();
         this.assetsApi
           .create({ unitId, name: result.name, assetTypeId: result.assetTypeId })
           .subscribe({
             next: () => {
+              this.isSaving = false;
               this.toaster.success('Asset created.');
               this.loadAssets();
             },
-            error: (err: HttpErrorResponse) =>
-              this.toaster.error(this.errorMessage(err, 'Failed to create asset.'))
+            error: (err: HttpErrorResponse) => {
+              this.isSaving = false;
+              this.cdr.markForCheck();
+              this.toaster.error(this.errorMessage(err, 'Failed to create asset.'));
+            }
           });
       });
   }
@@ -153,15 +160,21 @@ export class AssetsComponent implements OnInit {
         if (!result) {
           return;
         }
+        this.isSaving = true;
+        this.cdr.markForCheck();
         this.assetsApi
           .update(asset.id, { name: result.name, assetTypeId: result.assetTypeId })
           .subscribe({
             next: () => {
+              this.isSaving = false;
               this.toaster.success('Asset updated.');
               this.loadAssets();
             },
-            error: (err: HttpErrorResponse) =>
-              this.toaster.error(this.errorMessage(err, 'Failed to update asset.'))
+            error: (err: HttpErrorResponse) => {
+              this.isSaving = false;
+              this.cdr.markForCheck();
+              this.toaster.error(this.errorMessage(err, 'Failed to update asset.'));
+            }
           });
       });
   }
@@ -180,13 +193,19 @@ export class AssetsComponent implements OnInit {
         if (!confirmed) {
           return;
         }
+        this.isSaving = true;
+        this.cdr.markForCheck();
         this.assetsApi.delete(asset.id).subscribe({
           next: () => {
+            this.isSaving = false;
             this.toaster.success('Asset deleted.');
             this.loadAssets();
           },
-          error: (err: HttpErrorResponse) =>
-            this.toaster.error(this.errorMessage(err, 'Failed to delete asset.'))
+          error: (err: HttpErrorResponse) => {
+            this.isSaving = false;
+            this.cdr.markForCheck();
+            this.toaster.error(this.errorMessage(err, 'Failed to delete asset.'));
+          }
         });
       });
   }

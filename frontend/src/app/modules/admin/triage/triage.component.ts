@@ -37,6 +37,8 @@ export class TriageComponent implements OnInit {
 
   items: TriageRequestDto[] = [];
   isLoading = false;
+  // Id of the request whose assignment is being saved; all Assign buttons stay disabled until it ends.
+  assigningId: number | null = null;
   totalItems = 0;
   pageSize = DEFAULT_PAGE_SIZE;
   currentPage = 1;
@@ -139,11 +141,18 @@ export class TriageComponent implements OnInit {
   }
 
   canAssign(item: TriageRequestDto): boolean {
-    return !item.statusIsTerminal && !item.assignedToName;
+    return !item.statusIsTerminal && !item.assignedToName && this.assigningId === null;
+  }
+
+  assignTooltip(item: TriageRequestDto): string {
+    if (this.assigningId !== null) {
+      return 'Saving the assignment…';
+    }
+    return this.canAssign(item) ? 'Assign a technician' : 'Already assigned or closed';
   }
 
   onAssign(item: TriageRequestDto): void {
-    if (!this.lookups) {
+    if (!this.lookups || this.assigningId !== null) {
       return;
     }
 
@@ -170,7 +179,7 @@ export class TriageComponent implements OnInit {
       );
 
       confirmRef.afterClosed().subscribe(confirmed => {
-        if (confirmed) {
+        if (confirmed && this.assigningId === null) {
           this.assign(item, result);
         }
       });
@@ -178,6 +187,8 @@ export class TriageComponent implements OnInit {
   }
 
   private assign(item: TriageRequestDto, result: AssignDialogResult): void {
+    this.assigningId = item.id;
+    this.cdr.markForCheck();
     this.workOrdersApi
       .assign({
         requestId: item.id,
@@ -186,10 +197,13 @@ export class TriageComponent implements OnInit {
       })
       .subscribe({
         next: () => {
+          this.assigningId = null;
           this.toaster.success(`Request assigned to ${result.technicianName}.`);
           this.loadData();
         },
         error: (error: HttpErrorResponse) => {
+          this.assigningId = null;
+          this.cdr.markForCheck();
           this.toaster.error(error.error?.message ?? 'Failed to assign the request.');
         }
       });

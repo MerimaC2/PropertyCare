@@ -130,6 +130,7 @@ export class BuildingsComponent implements OnInit {
           return;
         }
         this.isSaving = true;
+        this.cdr.markForCheck();
         this.buildingsApi.create(command).subscribe({
           next: () => {
             this.isSaving = false;
@@ -157,6 +158,7 @@ export class BuildingsComponent implements OnInit {
           return;
         }
         this.isSaving = true;
+        this.cdr.markForCheck();
         this.buildingsApi.update(building.id, command).subscribe({
           next: () => {
             this.isSaving = false;
@@ -187,6 +189,7 @@ export class BuildingsComponent implements OnInit {
           return;
         }
         this.isSaving = true;
+        this.cdr.markForCheck();
         this.buildingsApi.delete(building.id).subscribe({
           next: () => {
             this.isSaving = false;

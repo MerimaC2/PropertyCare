@@ -66,7 +66,7 @@
   </div>
 </form>
 
-<mat-progress-bar *ngIf="isLoading" mode="indeterminate"></mat-progress-bar>
+<mat-progress-bar *ngIf="isLoading || assigningId !== null" mode="indeterminate"></mat-progress-bar>
 
 <!-- Sortable table (sorting is executed on the backend) -->
 <div class="table-container mat-elevation-z2" *ngIf="items.length > 0; else noData">
@@ -144,9 +144,11 @@
             color="primary"
             (click)="onAssign(item)"
             [disabled]="!canAssign(item)"
-            [matTooltip]="canAssign(item) ? 'Assign a technician' : 'Already assigned or closed'"
+            [matTooltip]="assignTooltip(item)"
           >
-            <mat-icon>person_add</mat-icon>
+            <!-- Both sit directly in the button so Material puts either one in its icon slot. -->
+            <mat-spinner *ngIf="assigningId === item.id" matButtonIcon diameter="18"></mat-spinner>
+            <mat-icon *ngIf="assigningId !== item.id">person_add</mat-icon>
             Assign
           </button>
         </div>
