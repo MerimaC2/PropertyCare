@@ -3,6 +3,14 @@
 <mat-dialog-content>
   <form [formGroup]="form" class="unit-form">
     <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Building</mat-label>
+      <mat-select formControlName="buildingId">
+        <mat-option *ngFor="let b of data.buildings" [value]="b.id">{{ b.name }}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="form.controls['buildingId'].hasError('required')">Building is required.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
       <mat-label>Label</mat-label>
       <input matInput formControlName="label" />
       <mat-error *ngIf="form.controls['label'].hasError('required')">Label is required.</mat-error>

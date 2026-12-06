@@ -2,7 +2,9 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { CreateUnitCommand, UnitDto, UpdateUnitCommand } from './units-api.models';
+import { buildHttpParams } from '../../core/models/build-http-params';
+import { PageResult } from '../../core/models/paging/page-result';
+import { CreateUnitCommand, ListUnitsQuery, UnitDto, UpdateUnitCommand } from './units-api.models';
 
 @Injectable({ providedIn: 'root' })
 export class UnitsApiService {
@@ -10,9 +12,16 @@ export class UnitsApiService {
 
   constructor(private http: HttpClient) {}
 
-  list(buildingId: number): Observable<UnitDto[]> {
+  /** Paged, filtered list for the units screen. */
+  list(query: ListUnitsQuery): Observable<PageResult<UnitDto>> {
+    const params = buildHttpParams(query as unknown as Record<string, unknown>);
+    return this.http.get<PageResult<UnitDto>>(this.apiUrl, { params });
+  }
+
+  /** All units of one building, unpaged, for dropdowns. */
+  listByBuilding(buildingId: number): Observable<UnitDto[]> {
     const params = new HttpParams().set('buildingId', buildingId);
-    return this.http.get<UnitDto[]>(this.apiUrl, { params });
+    return this.http.get<UnitDto[]>(`${this.apiUrl}/by-building`, { params });
   }
 
   create(command: CreateUnitCommand): Observable<number> {
