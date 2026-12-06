@@ -13,6 +13,14 @@ public sealed class JobTypeEntity : BaseEntity, ITenantScoped
 
     public ICollection<ScheduledJobEntity> ScheduledJobs { get; set; } = new List<ScheduledJobEntity>();
 
+    /// <summary>The codes the job runner knows. Each one has its own job class in the Application layer.</summary>
+    public static class Codes
+    {
+        public const string Inspection = "INSPECT";
+        public const string Preventive = "PREVENT";
+        public const string StaleRequests = "STALE_REQUESTS";
+    }
+
     public static class Constraints
     {
         public const int AbrvMaxLength = 80;

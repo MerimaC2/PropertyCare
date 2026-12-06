@@ -23,5 +23,10 @@ public class ScheduledJobEntityConfiguration : IEntityTypeConfiguration<Schedule
             .WithMany(x => x.ScheduledJobs)
             .HasForeignKey(x => x.JobTypeId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.Building)
+            .WithMany()
+            .HasForeignKey(x => x.BuildingId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
