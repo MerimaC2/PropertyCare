@@ -19,6 +19,11 @@ export class ThemeService {
     this.applyDark(!this.isDark());
   }
 
+  /** Used by the settings screen switch. */
+  setDark(dark: boolean): void {
+    this.applyDark(dark);
+  }
+
   private applyDark(dark: boolean): void {
     this.isDark.set(dark);
     this.document.body.classList.toggle('dark-theme', dark);

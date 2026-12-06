@@ -13,6 +13,12 @@ export interface LogoutCommand {
   refreshToken: string;
 }
 
+export interface ChangePasswordCommand {
+  currentPassword: string;
+  newPassword: string;
+  confirmNewPassword: string;
+}
+
 // === DTOs ===
 
 export interface LoginCommandDto {
