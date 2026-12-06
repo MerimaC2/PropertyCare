@@ -16,6 +16,7 @@ import { APP_ROLES } from '../../../api-services/auth/auth-api.model';
 import { ReportsApiService } from '../../../api-services/reports/reports-api.service';
 import { AuthFacadeService } from '../../../core/services/auth-facade.service';
 import { FileDownloadService } from '../../../core/services/file-download.service';
+import { WorkLogService } from '../work-log-dialog/work-log.service';
 
 interface LoadedPhoto {
   image: RequestImageDto;
@@ -59,6 +60,7 @@ export class RequestDetailsComponent implements OnInit, OnDestroy {
     private authFacade: AuthFacadeService,
     private reportsApi: ReportsApiService,
     private downloads: FileDownloadService,
+    private workLogs: WorkLogService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -143,6 +145,15 @@ export class RequestDetailsComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** The assigned technician logs work right here; the details reload with the new entry and total. */
+  addWorkLog(): void {
+    const workOrder = this.details?.workOrder;
+    if (!this.details || !workOrder) return;
+
+    const requestId = this.details.id;
+    this.workLogs.add(workOrder.id, this.details.title).subscribe(() => this.reloadDetails(requestId));
+  }
+
   openPhoto(photo: LoadedPhoto): void {
     window.open(photo.objectUrl, '_blank');
   }
@@ -157,6 +168,17 @@ export class RequestDetailsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.photos.forEach(photo => URL.revokeObjectURL(photo.objectUrl));
+  }
+
+  /** Fresh details without the full-page reload (photos and QR code stay as they are). */
+  private reloadDetails(id: number): void {
+    this.api.getDetails(id).subscribe({
+      next: details => {
+        this.details = details;
+        this.cdr.markForCheck();
+      },
+      error: () => this.toaster.error('Failed to refresh the request.')
+    });
   }
 
   /** Attachments need the bearer token, so each one is fetched as a blob first. */

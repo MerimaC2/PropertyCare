@@ -180,3 +180,40 @@
   margin-top: 12px;
   width: 100%;
 }
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.work-logs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.work-log {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container);
+  font-size: 0.9rem;
+}
+
+.work-log-note {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.nowrap {
+  white-space: nowrap;
+}

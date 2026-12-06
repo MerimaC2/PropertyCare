@@ -1,5 +1,6 @@
 using PropertyCare.Application.Abstractions;
 using PropertyCare.Application.Common.Exceptions;
+using PropertyCare.Domain.Entities.Identity;
 
 namespace PropertyCare.Application.Modules.MaintenanceRequests.Queries.GetDetails;
 
@@ -23,6 +24,9 @@ public sealed class GetRequestDetailsQueryHandler : IRequestHandler<GetRequestDe
         // technician - requests of their work orders. Anything else looks like it does not exist.
         if (!await RequestAccess.CanViewAsync(_ctx, _currentUser, request.Id, ct))
             throw new NotFoundException("Maintenance request not found.");
+
+        // Work log notes are for the people doing and managing the work, like the work order PDF.
+        var showLogs = _currentUser.Role != UserRoleEntity.Names.Reporter;
 
         var details = await _ctx.MaintenanceRequests.AsNoTracking()
             .Where(r => r.Id == request.Id && !r.IsDeleted)
@@ -52,7 +56,20 @@ public sealed class GetRequestDetailsQueryHandler : IRequestHandler<GetRequestDe
                         StatusName = w.Status.Name,
                         Note = w.Note,
                         TotalMinutes = w.WorkLogs.Where(l => !l.IsDeleted).Sum(l => l.MinutesSpent),
-                        CreatedAtUtc = w.CreatedAtUtc
+                        CreatedAtUtc = w.CreatedAtUtc,
+                        IsMine = w.AssignedToUserId == userId,
+                        StatusIsTerminal = w.Status.IsTerminal,
+                        Logs = w.WorkLogs
+                            .Where(l => showLogs && !l.IsDeleted)
+                            .OrderByDescending(l => l.CreatedAtUtc)
+                            .Select(l => new RequestWorkLogDto
+                            {
+                                Id = l.Id,
+                                Note = l.Note,
+                                MinutesSpent = l.MinutesSpent,
+                                CreatedAtUtc = l.CreatedAtUtc
+                            })
+                            .ToList()
                     })
                     .FirstOrDefault(),
                 History = r.StatusHistory

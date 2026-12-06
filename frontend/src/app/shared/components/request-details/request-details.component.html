@@ -92,6 +92,32 @@
         </button>
       </form>
     </mat-card>
+
+    <!-- Work log: staff only (the backend sends no entries to reporters); the assigned technician can add to it. -->
+    <mat-card class="section" *ngIf="details.workOrder as workOrder">
+      <ng-container *ngIf="workOrder.isMine || workOrder.logs.length > 0">
+        <div class="section-head">
+          <h2>Work log</h2>
+          <!-- A disabled Material button swallows pointer events, so the tooltip sits on a wrapper. -->
+          <span
+            *ngIf="workOrder.isMine"
+            [matTooltip]="workOrder.statusIsTerminal ? 'This work order is closed, no more work can be logged.' : ''"
+          >
+            <button mat-stroked-button [disabled]="workOrder.statusIsTerminal" (click)="addWorkLog()">
+              <mat-icon>add</mat-icon>
+              Add work log
+            </button>
+          </span>
+        </div>
+        <div class="work-logs" *ngIf="workOrder.logs.length > 0">
+          <div class="work-log" *ngFor="let log of workOrder.logs">
+            <span class="work-log-note">{{ log.note }}</span>
+            <span class="muted nowrap">{{ log.minutesSpent }} min &middot; {{ log.createdAtUtc | date: 'short' }}</span>
+          </div>
+        </div>
+        <p class="muted" *ngIf="workOrder.logs.length === 0">No work logged yet.</p>
+      </ng-container>
+    </mat-card>
   </div>
 
   <div class="side-column">
