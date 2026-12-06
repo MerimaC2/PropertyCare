@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using PropertyCare.Application.Modules.Interventions;
 using PropertyCare.Application.Modules.Interventions.Commands.AddWorkLog;
 using PropertyCare.Application.Modules.Interventions.Queries.ListMine;
+using PropertyCare.Application.Modules.WorkOrders.Commands.ChangeStatus;
 using PropertyCare.Domain.Entities.Identity;
 
 namespace PropertyCare.API.Controllers;
@@ -24,6 +25,15 @@ public sealed class InterventionsController(ISender sender) : ControllerBase
     [HttpPost("{workOrderId:int}/logs")]
     public async Task<ActionResult<int>> AddLog(
         int workOrderId, [FromBody] AddWorkLogCommand command, CancellationToken ct)
+    {
+        command.WorkOrderId = workOrderId;
+        return Ok(await sender.Send(command, ct));
+    }
+
+    /// <summary>Moves one of the technician's work orders to the next status.</summary>
+    [HttpPatch("{workOrderId:int}/status")]
+    public async Task<ActionResult<int>> ChangeStatus(
+        int workOrderId, [FromBody] ChangeWorkOrderStatusCommand command, CancellationToken ct)
     {
         command.WorkOrderId = workOrderId;
         return Ok(await sender.Send(command, ct));
