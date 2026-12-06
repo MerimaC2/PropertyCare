@@ -21,8 +21,11 @@
     <dl class="facts">
       <dt>Schedule</dt>
       <dd>
-        {{ scheduleText(job.schedule) }}
-        <code [matTooltip]="'Cron: minute hour day month weekday'">{{ job.schedule }}</code>
+        <!-- The readable schedule; the exact cron expression, field by field, is in the tooltip. -->
+        <span class="schedule" [matTooltip]="scheduleDetails(job.schedule)">
+          {{ scheduleText(job.schedule) }}
+          <mat-icon class="info-icon">info_outline</mat-icon>
+        </span>
       </dd>
 
       <dt>Last run</dt>
