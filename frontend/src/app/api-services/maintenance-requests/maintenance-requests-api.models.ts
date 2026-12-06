@@ -103,6 +103,19 @@ export interface RequestWorkOrderDto {
   note?: string | null;
   totalMinutes: number;
   createdAtUtc: string;
+  /** True when the signed-in user is the assigned technician. */
+  isMine: boolean;
+  /** Completed or cancelled: no more work can be logged. */
+  statusIsTerminal: boolean;
+  /** Logged work, newest first. Empty for reporters. */
+  logs: RequestWorkLogDto[];
+}
+
+export interface RequestWorkLogDto {
+  id: number;
+  note: string;
+  minutesSpent: number;
+  createdAtUtc: string;
 }
 
 /** One row of the status timeline. */

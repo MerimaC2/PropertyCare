@@ -48,6 +48,46 @@ public class RequestDetailsHandlersTests
     }
 
     [Fact]
+    public async Task GetDetails_WorkLogs_ShownToStaffWithIsMineOnlyForTheAssignedTechnician()
+    {
+        // Arrange
+        await using var ctx = TestDbContextFactory.Create();
+        var data = Seed(ctx);
+        var workOrder = ctx.WorkOrders.Single();
+        ctx.WorkLogs.AddRange(
+            new WorkLogEntity
+            {
+                TenantId = 1, WorkOrderId = workOrder.Id, Note = "Closed the main valve.", MinutesSpent = 15,
+                CreatedAtUtc = DateTime.UtcNow.AddMinutes(-3)
+            },
+            new WorkLogEntity
+            {
+                TenantId = 1, WorkOrderId = workOrder.Id, Note = "Replaced the pipe.", MinutesSpent = 45,
+                CreatedAtUtc = DateTime.UtcNow.AddMinutes(-1)
+            });
+        ctx.SaveChanges();
+        var query = new GetRequestDetailsQuery { Id = data.Request.Id };
+
+        // Act
+        var asTechnician = await new GetRequestDetailsQueryHandler(ctx, AsUser(data.Technician)).Handle(query, CancellationToken.None);
+        var asAdmin = await new GetRequestDetailsQueryHandler(ctx, AsUser(data.Admin)).Handle(query, CancellationToken.None);
+        var asReporter = await new GetRequestDetailsQueryHandler(ctx, AsUser(data.Reporter)).Handle(query, CancellationToken.None);
+
+        // Assert
+        Assert.True(asTechnician.WorkOrder!.IsMine);
+        Assert.False(asTechnician.WorkOrder.StatusIsTerminal);
+        Assert.Equal(["Replaced the pipe.", "Closed the main valve."], asTechnician.WorkOrder.Logs.Select(l => l.Note));
+        Assert.Equal(60, asTechnician.WorkOrder.TotalMinutes);
+
+        Assert.False(asAdmin.WorkOrder!.IsMine);
+        Assert.Equal(2, asAdmin.WorkOrder.Logs.Count);
+
+        Assert.False(asReporter.WorkOrder!.IsMine);
+        Assert.Empty(asReporter.WorkOrder.Logs);
+        Assert.Equal(60, asReporter.WorkOrder.TotalMinutes);
+    }
+
+    [Fact]
     public async Task GetDetails_OtherReporterOtherTechnicianOrOtherTenantAdmin_ThrowsNotFound()
     {
         // Arrange

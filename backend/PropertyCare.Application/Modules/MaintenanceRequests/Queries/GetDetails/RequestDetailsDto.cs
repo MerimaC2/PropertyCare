@@ -40,6 +40,24 @@ public sealed class RequestWorkOrderDto
 
     public int TotalMinutes { get; set; }
     public DateTime CreatedAtUtc { get; set; }
+
+    /// <summary>True when the current user is the assigned technician, so the screen can offer "Add work log".</summary>
+    public bool IsMine { get; set; }
+
+    /// <summary>Completed or cancelled: no more work can be logged.</summary>
+    public bool StatusIsTerminal { get; set; }
+
+    /// <summary>The logged work, newest first. Only for administrators and technicians; empty for the reporter.</summary>
+    public IReadOnlyList<RequestWorkLogDto> Logs { get; set; } = [];
+}
+
+/// <summary>One entry of work the technician logged on the work order.</summary>
+public sealed class RequestWorkLogDto
+{
+    public int Id { get; set; }
+    public string Note { get; set; } = null!;
+    public int MinutesSpent { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
 }
 
 /// <summary>One row of the status timeline.</summary>

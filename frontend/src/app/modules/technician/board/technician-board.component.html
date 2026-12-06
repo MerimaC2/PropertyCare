@@ -1,0 +1,102 @@
+<div class="page-header">
+  <div>
+    <h1>Board</h1>
+    <p>Drag a work order to its next status. Only the moves allowed from its current status are accepted.</p>
+  </div>
+  <button mat-stroked-button (click)="loadData()" [disabled]="isLoading">
+    <mat-icon>refresh</mat-icon>
+    Refresh
+  </button>
+</div>
+
+<mat-progress-bar *ngIf="isLoading" mode="indeterminate"></mat-progress-bar>
+
+<div class="board" cdkDropListGroup [class.is-dragging]="dragging !== null">
+  <section
+    *ngFor="let column of columns"
+    class="column"
+    [ngClass]="columnState(column)"
+    cdkDropList
+    cdkDropListSortingDisabled
+    [cdkDropListData]="column"
+    [cdkDropListEnterPredicate]="canEnter"
+    (cdkDropListDropped)="onDrop($event)"
+    [attr.aria-label]="column.name + ' column'"
+  >
+    <header class="column-head">
+      <mat-icon>{{ column.icon }}</mat-icon>
+      <h2>{{ column.name }}</h2>
+      <span class="count">{{ column.total }}</span>
+    </header>
+
+    <mat-card
+      *ngFor="let item of column.items"
+      class="board-card"
+      cdkDrag
+      [cdkDragData]="item"
+      [cdkDragStartDelay]="{ touch: 300, mouse: 0 }"
+      [cdkDragDisabled]="item.nextStatusCodes.length === 0 || changingId !== null"
+      (cdkDragStarted)="onDragStarted(item)"
+      (cdkDragEnded)="onDragEnded()"
+      [class.closed]="item.nextStatusCodes.length === 0"
+    >
+      <div class="card-top">
+        <a class="card-title" [routerLink]="['/technician/requests', item.requestId]">
+          {{ item.requestTitle }}
+        </a>
+        <button
+          mat-icon-button
+          class="card-menu"
+          [matMenuTriggerFor]="moveMenu"
+          [disabled]="changingId !== null"
+          [attr.aria-label]="'Actions for ' + item.requestTitle"
+        >
+          <mat-spinner *ngIf="changingId === item.workOrderId" diameter="18"></mat-spinner>
+          <mat-icon *ngIf="changingId !== item.workOrderId">more_vert</mat-icon>
+        </button>
+        <mat-menu #moveMenu="matMenu">
+          <button mat-menu-item *ngFor="let code of item.nextStatusCodes" (click)="moveTo(item, code)">
+            <mat-icon>{{ actionIcon(code) }}</mat-icon>
+            <span>{{ actionLabel(item, code) }}</span>
+          </button>
+          <mat-divider *ngIf="item.nextStatusCodes.length > 0"></mat-divider>
+          <!-- A disabled menu item swallows pointer events, so the tooltip sits on a wrapper. -->
+          <div [matTooltip]="item.statusIsTerminal ? 'This work order is closed, no more work can be logged.' : ''">
+            <button mat-menu-item [disabled]="item.statusIsTerminal" (click)="addLog(item)">
+              <mat-icon>add</mat-icon>
+              <span>Add work log</span>
+            </button>
+          </div>
+        </mat-menu>
+      </div>
+
+      <p class="muted">
+        <mat-icon class="inline-icon">apartment</mat-icon>
+        {{ item.buildingName }}
+      </p>
+      <div class="card-meta">
+        <span matTooltip="Work order created">{{ item.createdAtUtc | date: 'd MMM' }}</span>
+        <span matTooltip="Time logged">
+          <mat-icon class="inline-icon">schedule</mat-icon>
+          {{ formatMinutes(item.totalMinutes) }}
+        </span>
+      </div>
+
+      <!-- Where the card will land while it is being dragged. On touch a drag starts after a short press, so a swipe still scrolls. -->
+      <div class="drop-placeholder" *cdkDragPlaceholder></div>
+    </mat-card>
+
+    <p class="column-empty" *ngIf="!isLoading && column.items.length === 0">
+      {{ dragging ? '' : 'Nothing here.' }}
+    </p>
+    <p class="column-more" *ngIf="column.total > column.items.length">
+      Showing the latest {{ column.items.length }} of {{ column.total }}.
+      <a routerLink="/technician/interventions">See all</a>
+    </p>
+  </section>
+</div>
+
+<div class="no-data" *ngIf="!isLoading && isEmpty">
+  <mat-icon>view_kanban</mat-icon>
+  <p>You have no assigned work orders.</p>
+</div>
