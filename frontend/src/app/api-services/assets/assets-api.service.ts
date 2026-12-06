@@ -1,8 +1,15 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AssetDto, CreateAssetCommand, UpdateAssetCommand } from './assets-api.models';
+import { buildHttpParams } from '../../core/models/build-http-params';
+import { PageResult } from '../../core/models/paging/page-result';
+import {
+  AssetDto,
+  CreateAssetCommand,
+  ListAssetsQuery,
+  UpdateAssetCommand
+} from './assets-api.models';
 
 @Injectable({ providedIn: 'root' })
 export class AssetsApiService {
@@ -10,9 +17,10 @@ export class AssetsApiService {
 
   constructor(private http: HttpClient) {}
 
-  list(unitId: number): Observable<AssetDto[]> {
-    const params = new HttpParams().set('unitId', unitId);
-    return this.http.get<AssetDto[]>(this.apiUrl, { params });
+  /** Paged, filtered list for the assets screen. */
+  list(query: ListAssetsQuery): Observable<PageResult<AssetDto>> {
+    const params = buildHttpParams(query as unknown as Record<string, unknown>);
+    return this.http.get<PageResult<AssetDto>>(this.apiUrl, { params });
   }
 
   create(command: CreateAssetCommand): Observable<number> {
