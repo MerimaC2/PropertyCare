@@ -2,11 +2,33 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
 import { InterventionsApiService } from '../../../api-services/interventions/interventions-api.service';
-import { InterventionDto } from '../../../api-services/interventions/interventions-api.models';
+import {
+  InterventionDto,
+  WorkOrderStatusCode
+} from '../../../api-services/interventions/interventions-api.models';
 import { ToasterService } from '../../../core/services/toaster.service';
+import {
+  ConfirmDialogComponent,
+  ConfirmDialogData
+} from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { WorkLogDialogComponent } from './work-log-dialog/work-log-dialog.component';
 
-/** Technician's work orders with their logged work, plus logging new work. */
+interface StatusAction {
+  label: string;
+  icon: string;
+  confirm: string;
+}
+
+/** Button text and confirmation text for each target status. */
+const STATUS_ACTIONS: Record<WorkOrderStatusCode, StatusAction> = {
+  ASSIGNED: { label: 'Assign', icon: 'assignment_ind', confirm: 'assign' },
+  IN_PROGRESS: { label: 'Start', icon: 'play_arrow', confirm: 'start working on' },
+  ON_HOLD: { label: 'Pause', icon: 'pause', confirm: 'put on hold' },
+  COMPLETED: { label: 'Complete', icon: 'task_alt', confirm: 'mark as completed' },
+  CANCELLED: { label: 'Cancel order', icon: 'block', confirm: 'cancel' }
+};
+
+/** Technician's work orders with their logged work, status changes and logging new work. */
 @Component({
   selector: 'app-interventions',
   templateUrl: './interventions.component.html',
@@ -16,6 +38,8 @@ import { WorkLogDialogComponent } from './work-log-dialog/work-log-dialog.compon
 export class InterventionsComponent implements OnInit {
   items: InterventionDto[] = [];
   isLoading = false;
+  /** Work order whose status change is in flight, so its buttons cannot be clicked twice. */
+  changingId: number | null = null;
 
   constructor(
     private api: InterventionsApiService,
@@ -42,6 +66,52 @@ export class InterventionsComponent implements OnInit {
         this.toaster.error('Failed to load your interventions.');
       }
     });
+  }
+
+  action(code: WorkOrderStatusCode): StatusAction {
+    return STATUS_ACTIONS[code];
+  }
+
+  actionLabel(item: InterventionDto, code: WorkOrderStatusCode): string {
+    // Going back to IN_PROGRESS from ON_HOLD reads better as "Resume".
+    return code === 'IN_PROGRESS' && item.statusCode === 'ON_HOLD'
+      ? 'Resume'
+      : STATUS_ACTIONS[code].label;
+  }
+
+  changeStatus(item: InterventionDto, code: WorkOrderStatusCode): void {
+    const label = this.actionLabel(item, code);
+    const data: ConfirmDialogData = {
+      title: `${label} work order`,
+      message:
+        code === 'IN_PROGRESS' && item.statusCode === 'ON_HOLD'
+          ? `Resume work on "${item.requestTitle}"?`
+          : `Do you want to ${STATUS_ACTIONS[code].confirm} "${item.requestTitle}"?`,
+      confirmLabel: label,
+      cancelLabel: 'Back'
+    };
+    this.dialog
+      .open(ConfirmDialogComponent, { data, width: '400px' })
+      .afterClosed()
+      .subscribe(confirmed => {
+        if (!confirmed) {
+          return;
+        }
+        this.changingId = item.workOrderId;
+        this.cdr.markForCheck();
+        this.api.changeStatus(item.workOrderId, { statusCode: code }).subscribe({
+          next: () => {
+            this.changingId = null;
+            this.toaster.success('Status updated.');
+            this.loadData();
+          },
+          error: (err: HttpErrorResponse) => {
+            this.changingId = null;
+            this.cdr.markForCheck();
+            this.toaster.error(err.error?.message ?? 'Failed to update the status.');
+          }
+        });
+      });
   }
 
   addLog(item: InterventionDto): void {

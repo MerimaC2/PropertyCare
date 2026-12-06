@@ -7,6 +7,10 @@ public sealed class InterventionDto
     public string RequestTitle { get; set; } = null!;
     public string BuildingName { get; set; } = null!;
     public string StatusName { get; set; } = null!;
+    public string StatusCode { get; set; } = null!;
+
+    /// <summary>Statuses the technician can move this order to next (from the transition matrix).</summary>
+    public IReadOnlyList<string> NextStatusCodes { get; set; } = [];
 
     /// <summary>True once the order is completed or cancelled, so no further work can be logged.</summary>
     public bool StatusIsTerminal { get; set; }

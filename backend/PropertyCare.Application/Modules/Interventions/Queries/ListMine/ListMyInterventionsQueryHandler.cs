@@ -1,5 +1,6 @@
 using PropertyCare.Application.Abstractions;
 using PropertyCare.Application.Common.Exceptions;
+using PropertyCare.Domain.Entities.Maintenance;
 
 namespace PropertyCare.Application.Modules.Interventions.Queries.ListMine;
 
@@ -21,7 +22,7 @@ public sealed class ListMyInterventionsQueryHandler
         var userId = _currentUser.UserId
             ?? throw new ForbiddenException("User is not authenticated.");
 
-        return await _ctx.WorkOrders.AsNoTracking()
+        var items = await _ctx.WorkOrders.AsNoTracking()
             .Where(w => w.AssignedToUserId == userId && !w.IsDeleted)
             .OrderByDescending(w => w.CreatedAtUtc)
             .Select(w => new InterventionDto
@@ -30,6 +31,7 @@ public sealed class ListMyInterventionsQueryHandler
                 RequestTitle = w.Request.Title,
                 BuildingName = w.Request.Building.Name,
                 StatusName = w.Status.Name,
+                StatusCode = w.Status.Abrv,
                 StatusIsTerminal = w.Status.IsTerminal,
                 CreatedAtUtc = w.CreatedAtUtc,
                 TotalMinutes = w.WorkLogs.Where(l => !l.IsDeleted).Sum(l => l.MinutesSpent),
@@ -46,5 +48,10 @@ public sealed class ListMyInterventionsQueryHandler
                     .ToList()
             })
             .ToListAsync(ct);
+
+        foreach (var item in items)
+            item.NextStatusCodes = WorkOrderStatusTransitions.NextFrom(item.StatusCode);
+
+        return items;
     }
 }
