@@ -1,0 +1,119 @@
+<div class="page-header">
+  <div>
+    <h1>Settings</h1>
+    <p>Your account, password and how the app looks.</p>
+  </div>
+</div>
+
+<div class="settings-grid">
+  <div class="side-column">
+    <mat-card class="section">
+      <h2>Account</h2>
+      <dl class="facts">
+        <dt>Name</dt>
+        <dd>{{ user?.fullName }}</dd>
+        <dt>Email</dt>
+        <dd>{{ user?.email }}</dd>
+        <dt>Role</dt>
+        <dd>{{ user?.role }}</dd>
+      </dl>
+    </mat-card>
+
+    <mat-card class="section">
+      <h2>Appearance</h2>
+      <mat-slide-toggle [checked]="theme.isDark()" (change)="onThemeChange($event.checked)">
+        Dark theme
+      </mat-slide-toggle>
+      <p class="muted">Saved in this browser and used on every screen.</p>
+    </mat-card>
+  </div>
+
+  <mat-card class="section">
+    <h2>Change password</h2>
+    <form [formGroup]="form" (ngSubmit)="onChangePassword()" novalidate>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Current password</mat-label>
+        <input
+          matInput
+          [type]="hidePasswords ? 'password' : 'text'"
+          formControlName="currentPassword"
+          autocomplete="current-password"
+        />
+        <mat-error *ngIf="form.get('currentPassword')?.hasError('required')">
+          Current password is required.
+        </mat-error>
+        <mat-error *ngIf="form.get('currentPassword')?.hasError('server')">
+          {{ form.get('currentPassword')?.getError('server') }}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>New password</mat-label>
+        <input
+          matInput
+          [type]="hidePasswords ? 'password' : 'text'"
+          formControlName="newPassword"
+          autocomplete="new-password"
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="hidePasswords = !hidePasswords"
+          [attr.aria-label]="hidePasswords ? 'Show passwords' : 'Hide passwords'"
+          [matTooltip]="hidePasswords ? 'Show passwords' : 'Hide passwords'"
+        >
+          <mat-icon>{{ hidePasswords ? 'visibility' : 'visibility_off' }}</mat-icon>
+        </button>
+        <mat-error *ngIf="form.get('newPassword')?.hasError('required')">New password is required.</mat-error>
+        <mat-error *ngIf="form.get('newPassword')?.hasError('passwordRules')">
+          The password does not meet all the rules below.
+        </mat-error>
+        <mat-error *ngIf="form.get('newPassword')?.hasError('server')">
+          {{ form.get('newPassword')?.getError('server') }}
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Strength meter: a hint while typing; the rules below decide what is accepted. -->
+      <div class="strength" *ngIf="strength.level !== 'empty'">
+        <div class="strength-track">
+          <div class="strength-fill" [class]="'strength-fill ' + strength.level" [style.width.%]="strength.percent"></div>
+        </div>
+        <span class="strength-label" [class]="'strength-label ' + strength.level">{{ strength.label }}</span>
+      </div>
+
+      <ul class="rules">
+        <li *ngFor="let rule of rules" [class.passed]="rulePassed(rule.test)">
+          <mat-icon>{{ rulePassed(rule.test) ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+          {{ rule.label }}
+        </li>
+      </ul>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Repeat new password</mat-label>
+        <input
+          matInput
+          [type]="hidePasswords ? 'password' : 'text'"
+          formControlName="confirmNewPassword"
+          autocomplete="new-password"
+        />
+        <mat-error *ngIf="form.get('confirmNewPassword')?.hasError('required')">
+          Repeat the new password.
+        </mat-error>
+        <mat-error *ngIf="form.get('confirmNewPassword')?.hasError('server')">
+          {{ form.get('confirmNewPassword')?.getError('server') }}
+        </mat-error>
+      </mat-form-field>
+      <p class="mismatch" *ngIf="showMismatch">The passwords do not match.</p>
+
+      <div class="form-actions">
+        <button mat-flat-button color="primary" type="submit" [disabled]="isSaving">
+          <mat-spinner *ngIf="isSaving" matButtonIcon diameter="18"></mat-spinner>
+          <mat-icon *ngIf="!isSaving">lock_reset</mat-icon>
+          Change password
+        </button>
+      </div>
+      <p class="muted">After the change you are signed out on every device and sign in again.</p>
+    </form>
+  </mat-card>
+</div>

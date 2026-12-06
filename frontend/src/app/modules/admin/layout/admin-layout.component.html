@@ -88,6 +88,10 @@
     <div class="user-menu-info" mat-menu-item disabled>
       <small>{{ user?.email }} &middot; {{ user?.role }}</small>
     </div>
+    <a mat-menu-item routerLink="settings">
+      <mat-icon>settings</mat-icon>
+      Settings
+    </a>
     <button mat-menu-item (click)="onLogout()">
       <mat-icon>logout</mat-icon>
       Sign out

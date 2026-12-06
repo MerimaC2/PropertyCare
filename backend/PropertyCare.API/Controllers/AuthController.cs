@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PropertyCare.Application.Modules.Auth.Commands.ChangePassword;
 using PropertyCare.Application.Modules.Auth.Commands.Login;
 using PropertyCare.Application.Modules.Auth.Commands.Logout;
 using PropertyCare.Application.Modules.Auth.Commands.Refresh;
@@ -36,5 +37,16 @@ public sealed class AuthController(ISender sender) : ControllerBase
         CancellationToken ct)
     {
         await sender.Send(command, ct);
+    }
+
+    /// <summary>Changes the signed-in user's password and signs out all of the user's sessions.</summary>
+    [HttpPost("change-password")]
+    [Authorize]
+    public async Task<IActionResult> ChangePassword(
+        [FromBody] ChangePasswordCommand command,
+        CancellationToken ct)
+    {
+        await sender.Send(command, ct);
+        return NoContent();
     }
 }
