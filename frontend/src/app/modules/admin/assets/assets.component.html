@@ -6,7 +6,7 @@
   <button
     mat-flat-button
     color="primary"
-    [disabled]="!selectedUnitId"
+    [disabled]="!selectedUnitId || isSaving"
     (click)="openCreate()"
   >
     <mat-icon>add</mat-icon>
@@ -30,7 +30,7 @@
   </mat-form-field>
 </div>
 
-<mat-progress-bar *ngIf="isLoading" mode="indeterminate"></mat-progress-bar>
+<mat-progress-bar *ngIf="isLoading || isSaving" mode="indeterminate"></mat-progress-bar>
 
 <div class="table-container" *ngIf="selectedUnitId && assets.length > 0">
   <table mat-table [dataSource]="assets">
@@ -47,10 +47,10 @@
     <ng-container matColumnDef="actions">
       <th mat-header-cell *matHeaderCellDef></th>
       <td mat-cell *matCellDef="let a" class="actions-cell">
-        <button mat-icon-button (click)="openEdit(a)" matTooltip="Edit">
+        <button mat-icon-button [disabled]="isSaving" (click)="openEdit(a)" matTooltip="Edit">
           <mat-icon>edit</mat-icon>
         </button>
-        <button mat-icon-button color="warn" (click)="confirmDelete(a)" matTooltip="Delete">
+        <button mat-icon-button color="warn" [disabled]="isSaving" (click)="confirmDelete(a)" matTooltip="Delete">
           <mat-icon>delete</mat-icon>
         </button>
       </td>

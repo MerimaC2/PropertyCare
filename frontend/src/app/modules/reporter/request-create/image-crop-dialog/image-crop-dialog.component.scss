@@ -5,6 +5,9 @@ mat-dialog-content {
 
 image-cropper {
   display: block;
-  max-height: 60vh;
   padding: 0;
+  
+  ::ng-deep img.ngx-ic-source-image {
+    max-height: 55vh !important;
+  }
 }

@@ -5,7 +5,9 @@
   color: var(--mat-sys-on-surface-variant);
 }
 
-td .mat-mdc-outlined-button mat-icon {
+// The spinner replaces the icon while assigning, so it gets the same gap to the label.
+td .mat-mdc-outlined-button mat-icon,
+td .mat-mdc-outlined-button mat-spinner {
   margin-right: 4px;
 }
 
