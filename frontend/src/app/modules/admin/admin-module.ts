@@ -16,6 +16,7 @@ import { AssetsComponent } from './assets/assets.component';
 import { AssetDialogComponent } from './assets/asset-dialog/asset-dialog.component';
 import { ReportsComponent } from './reports/reports.component';
 import { AuditLogComponent } from './audit-log/audit-log.component';
+import { ScheduledJobsComponent } from './scheduled-jobs/scheduled-jobs.component';
 
 @NgModule({
   declarations: [
@@ -33,7 +34,8 @@ import { AuditLogComponent } from './audit-log/audit-log.component';
     AssetsComponent,
     AssetDialogComponent,
     ReportsComponent,
-    AuditLogComponent
+    AuditLogComponent,
+    ScheduledJobsComponent
   ],
   imports: [SharedModule, AdminRoutingModule]
 })

@@ -1,0 +1,161 @@
+<div class="page-header">
+  <div>
+    <h1>Scheduled jobs</h1>
+    <p>Background work that runs on its own: planned inspections, preventive maintenance and reminders.</p>
+  </div>
+</div>
+
+<mat-progress-bar *ngIf="isLoadingJobs && jobs.length === 0" mode="indeterminate"></mat-progress-bar>
+
+<!-- One card per job -->
+<div class="job-grid" *ngIf="jobs.length > 0">
+  <mat-card *ngFor="let job of jobs" class="job-card">
+    <div class="job-title">
+      <mat-icon>{{ jobIcon(job.jobTypeCode) }}</mat-icon>
+      <div>
+        <h2>{{ job.jobTypeName }}</h2>
+        <p class="muted">{{ job.buildingName || 'All buildings' }}</p>
+      </div>
+    </div>
+
+    <dl class="facts">
+      <dt>Schedule</dt>
+      <dd>
+        {{ scheduleText(job.schedule) }}
+        <code [matTooltip]="'Cron: minute hour day month weekday'">{{ job.schedule }}</code>
+      </dd>
+
+      <dt>Last run</dt>
+      <dd>
+        <ng-container *ngIf="job.lastRunAtUtc; else never">
+          {{ job.lastRunAtUtc | date: 'short' }}
+          <span *ngIf="job.lastRunStatus" [class]="runClass(job.lastRunStatus)">{{ job.lastRunStatus }}</span>
+          <div class="last-message" *ngIf="job.lastRunMessage" [matTooltip]="job.lastRunMessage">
+            {{ job.lastRunMessage }}
+          </div>
+        </ng-container>
+        <ng-template #never><span class="muted">Never</span></ng-template>
+      </dd>
+
+      <dt>Next run</dt>
+      <dd>
+        <span *ngIf="job.nextRunAtUtc; else notPlanned">{{ job.nextRunAtUtc | date: 'short' }}</span>
+        <ng-template #notPlanned><span class="muted">Not planned yet</span></ng-template>
+      </dd>
+    </dl>
+
+    <div class="job-actions">
+      <button
+        mat-stroked-button
+        color="primary"
+        [disabled]="runningJobId !== null"
+        (click)="runNow(job)"
+        matTooltip="Run it now, outside its schedule"
+      >
+        <mat-spinner *ngIf="runningJobId === job.id" matButtonIcon diameter="18"></mat-spinner>
+        <mat-icon *ngIf="runningJobId !== job.id">play_arrow</mat-icon>
+        Run now
+      </button>
+    </div>
+  </mat-card>
+</div>
+
+<div class="no-data" *ngIf="!isLoadingJobs && jobs.length === 0">
+  <mat-icon>schedule</mat-icon>
+  <p>No scheduled jobs.</p>
+</div>
+
+<!-- Run log -->
+<h2 class="section-title">Run log</h2>
+
+<form [formGroup]="filterForm" class="filter-bar" (ngSubmit)="onApplyFilters()">
+  <mat-form-field appearance="outline">
+    <mat-label>Job</mat-label>
+    <mat-select formControlName="scheduledJobId">
+      <mat-option [value]="null">All</mat-option>
+      <mat-option *ngFor="let job of jobs" [value]="job.id">{{ jobLabel(job) }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Result</mat-label>
+    <mat-select formControlName="status">
+      <mat-option [value]="null">All</mat-option>
+      <mat-option *ngFor="let status of statusOptions" [value]="status">{{ status }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <div class="filter-actions">
+    <button mat-flat-button color="primary" type="submit">
+      <mat-icon>filter_alt</mat-icon>
+      Apply
+    </button>
+    <button mat-stroked-button type="button" (click)="onResetFilters()">Reset</button>
+  </div>
+</form>
+
+<mat-progress-bar *ngIf="isLoadingRuns" mode="indeterminate"></mat-progress-bar>
+
+<div class="table-container mat-elevation-z2" *ngIf="runs.length > 0; else noRuns">
+  <table mat-table [dataSource]="runs">
+    <ng-container matColumnDef="startedAtUtc">
+      <th mat-header-cell *matHeaderCellDef>Started</th>
+      <td mat-cell *matCellDef="let run" class="nowrap">{{ run.startedAtUtc | date: 'short' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="job">
+      <th mat-header-cell *matHeaderCellDef>Job</th>
+      <td mat-cell *matCellDef="let run">{{ jobLabel(run) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="trigger">
+      <th mat-header-cell *matHeaderCellDef>Started by</th>
+      <td mat-cell *matCellDef="let run" class="nowrap">
+        <ng-container *ngIf="run.trigger === 'Manual'; else scheduled">
+          <mat-icon class="inline-icon">touch_app</mat-icon>
+          {{ run.triggeredByName || 'Run now' }}
+        </ng-container>
+        <ng-template #scheduled>
+          <mat-icon class="inline-icon">schedule</mat-icon>
+          <span class="muted">Schedule</span>
+        </ng-template>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="duration">
+      <th mat-header-cell *matHeaderCellDef>Duration</th>
+      <td mat-cell *matCellDef="let run" class="nowrap">{{ duration(run) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>Result</th>
+      <td mat-cell *matCellDef="let run">
+        <span [class]="runClass(run.status)">{{ run.status }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="message">
+      <th mat-header-cell *matHeaderCellDef>Message</th>
+      <td mat-cell *matCellDef="let run" class="message-cell">{{ run.message || '-' }}</td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+
+  <mat-paginator
+    [length]="totalRuns"
+    [pageSize]="pageSize"
+    [pageIndex]="currentPage - 1"
+    [pageSizeOptions]="[5, 10, 25, 50]"
+    (page)="onPageChange($event)"
+    showFirstLastButtons
+  ></mat-paginator>
+</div>
+
+<ng-template #noRuns>
+  <div class="no-data" *ngIf="!isLoadingRuns">
+    <mat-icon>history_toggle_off</mat-icon>
+    <p>No runs match the selected filters yet.</p>
+  </div>
+</ng-template>

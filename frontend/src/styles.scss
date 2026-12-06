@@ -147,6 +147,24 @@ body.dark-theme {
   }
 }
 
+// Job runs: green when it worked, red when it failed, amber while it is still going.
+.run-chip {
+  &.run-succeeded {
+    --pc-chip-bg: #e8f5e9;
+    --pc-chip-fg: #2e7d32;
+  }
+
+  &.run-failed {
+    --pc-chip-bg: #fbe9e7;
+    --pc-chip-fg: #c62828;
+  }
+
+  &.run-running {
+    --pc-chip-bg: #fff8e1;
+    --pc-chip-fg: #b26a00;
+  }
+}
+
 // Same hues, but the pale fill becomes a deep tint of that hue and the text moves to its
 // light end. Every pair stays above the WCAG AA contrast ratio.
 body.dark-theme {
@@ -218,6 +236,23 @@ body.dark-theme {
     &.action-deleted {
       --pc-chip-bg: #47251f;
       --pc-chip-fg: #ffb4a4;
+    }
+  }
+
+  .run-chip {
+    &.run-succeeded {
+      --pc-chip-bg: #1e3b23;
+      --pc-chip-fg: #a5d6a7;
+    }
+
+    &.run-failed {
+      --pc-chip-bg: #47251f;
+      --pc-chip-fg: #ffb4a4;
+    }
+
+    &.run-running {
+      --pc-chip-bg: #46340a;
+      --pc-chip-fg: #ffcf70;
     }
   }
 }
