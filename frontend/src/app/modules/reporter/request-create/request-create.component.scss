@@ -82,6 +82,11 @@
     line-height: 28px;
     background: rgba(0, 0, 0, 0.55);
     color: #fff;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    --mat-icon-button-state-layer-size: 28px;
 
     mat-icon {
       font-size: 18px;
@@ -100,6 +105,10 @@
   justify-content: center;
   gap: 4px;
   line-height: 1.1;
+
+  mat-icon {
+    margin: 0;
+  }
 }
 
 .photos-hint {
