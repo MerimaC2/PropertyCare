@@ -2,10 +2,13 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { buildHttpParams } from '../../core/models/build-http-params';
+import { PageResult } from '../../core/models/paging/page-result';
 import {
   AddWorkLogCommand,
   ChangeWorkOrderStatusCommand,
-  InterventionDto
+  InterventionDto,
+  ListMyInterventionsQuery
 } from './interventions-api.models';
 
 @Injectable({ providedIn: 'root' })
@@ -14,8 +17,9 @@ export class InterventionsApiService {
 
   constructor(private http: HttpClient) {}
 
-  listMine(): Observable<InterventionDto[]> {
-    return this.http.get<InterventionDto[]>(this.apiUrl);
+  listMine(query: ListMyInterventionsQuery): Observable<PageResult<InterventionDto>> {
+    const params = buildHttpParams(query as unknown as Record<string, unknown>);
+    return this.http.get<PageResult<InterventionDto>>(this.apiUrl, { params });
   }
 
   addLog(workOrderId: number, command: AddWorkLogCommand): Observable<number> {

@@ -1,3 +1,5 @@
+import { PageRequest } from '../../core/models/paging/page-request';
+
 export interface WorkLogDto {
   id: number;
   note: string;
@@ -27,6 +29,15 @@ export type WorkOrderStatusCode =
   | 'ON_HOLD'
   | 'COMPLETED'
   | 'CANCELLED';
+
+/** Mirrors the backend ListMyInterventionsQuery. */
+export interface ListMyInterventionsQuery {
+  paging: PageRequest;
+  search?: string | null;
+  statusCode?: WorkOrderStatusCode | null;
+  dateFrom?: Date | null;
+  dateTo?: Date | null;
+}
 
 export interface ChangeWorkOrderStatusCommand {
   statusCode: WorkOrderStatusCode;

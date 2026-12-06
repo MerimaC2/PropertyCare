@@ -2,7 +2,9 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AssetTypeDto, SaveAssetTypeCommand } from './asset-types-api.models';
+import { buildHttpParams } from '../../core/models/build-http-params';
+import { PageResult } from '../../core/models/paging/page-result';
+import { AssetTypeDto, ListAssetTypesQuery, SaveAssetTypeCommand } from './asset-types-api.models';
 
 @Injectable({ providedIn: 'root' })
 export class AssetTypesApiService {
@@ -10,8 +12,15 @@ export class AssetTypesApiService {
 
   constructor(private http: HttpClient) {}
 
-  list(): Observable<AssetTypeDto[]> {
-    return this.http.get<AssetTypeDto[]>(this.apiUrl);
+  /** Paged, filtered list for the asset types screen. */
+  list(query: ListAssetTypesQuery): Observable<PageResult<AssetTypeDto>> {
+    const params = buildHttpParams(query as unknown as Record<string, unknown>);
+    return this.http.get<PageResult<AssetTypeDto>>(this.apiUrl, { params });
+  }
+
+  /** All asset types, unpaged, for dropdowns. */
+  all(): Observable<AssetTypeDto[]> {
+    return this.http.get<AssetTypeDto[]>(`${this.apiUrl}/all`);
   }
 
   create(command: SaveAssetTypeCommand): Observable<number> {

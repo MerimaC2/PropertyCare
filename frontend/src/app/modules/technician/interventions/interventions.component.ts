@@ -1,11 +1,14 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
+import { PageEvent } from '@angular/material/paginator';
 import { InterventionsApiService } from '../../../api-services/interventions/interventions-api.service';
 import {
   InterventionDto,
   WorkOrderStatusCode
 } from '../../../api-services/interventions/interventions-api.models';
+import { DEFAULT_PAGE_SIZE } from '../../../core/models/paging/page-request';
 import { ToasterService } from '../../../core/services/toaster.service';
 import {
   ConfirmDialogComponent,
@@ -28,7 +31,19 @@ const STATUS_ACTIONS: Record<WorkOrderStatusCode, StatusAction> = {
   CANCELLED: { label: 'Cancel order', icon: 'block', confirm: 'cancel' }
 };
 
-/** Technician's work orders with their logged work, status changes and logging new work. */
+/** Work order statuses for the filter; the codes are the seeded WorkOrderStatus abbreviations. */
+const STATUS_FILTER_OPTIONS: { code: WorkOrderStatusCode; name: string }[] = [
+  { code: 'ASSIGNED', name: 'Assigned' },
+  { code: 'IN_PROGRESS', name: 'In progress' },
+  { code: 'ON_HOLD', name: 'On hold' },
+  { code: 'COMPLETED', name: 'Completed' },
+  { code: 'CANCELLED', name: 'Cancelled' }
+];
+
+/**
+ * Technician's work orders with their logged work, status changes and logging new work.
+ * Paged, and filtered by search term, status and the date range the order was created in.
+ */
 @Component({
   selector: 'app-interventions',
   templateUrl: './interventions.component.html',
@@ -36,17 +51,34 @@ const STATUS_ACTIONS: Record<WorkOrderStatusCode, StatusAction> = {
   standalone: false
 })
 export class InterventionsComponent implements OnInit {
+  readonly statusOptions = STATUS_FILTER_OPTIONS;
+
+  filterForm: FormGroup;
   items: InterventionDto[] = [];
   isLoading = false;
+
+  totalItems = 0;
+  // Cards are taller than table rows, so a page holds fewer of them.
+  pageSize = 5;
+  currentPage = 1;
+
   /** Work order whose status change is in flight, so its buttons cannot be clicked twice. */
   changingId: number | null = null;
 
   constructor(
+    private formBuilder: FormBuilder,
     private api: InterventionsApiService,
     private dialog: MatDialog,
     private toaster: ToasterService,
     private cdr: ChangeDetectorRef
-  ) {}
+  ) {
+    this.filterForm = this.formBuilder.group({
+      search: [''],
+      statusCode: [null],
+      dateFrom: [null],
+      dateTo: [null]
+    });
+  }
 
   ngOnInit(): void {
     this.loadData();
@@ -54,18 +86,59 @@ export class InterventionsComponent implements OnInit {
 
   loadData(): void {
     this.isLoading = true;
-    this.api.listMine().subscribe({
-      next: items => {
-        this.items = items;
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.isLoading = false;
-        this.cdr.markForCheck();
-        this.toaster.error('Failed to load your interventions.');
-      }
-    });
+    const filters = this.filterForm.value;
+
+    this.api
+      .listMine({
+        paging: { page: this.currentPage, pageSize: this.pageSize },
+        search: filters.search || null,
+        statusCode: filters.statusCode,
+        dateFrom: filters.dateFrom,
+        dateTo: filters.dateTo
+      })
+      .subscribe({
+        next: result => {
+          this.items = result.items;
+          this.totalItems = result.totalItems;
+          this.currentPage = result.currentPage;
+          this.pageSize = result.pageSize;
+          this.isLoading = false;
+          this.cdr.markForCheck();
+        },
+        error: (err: HttpErrorResponse) => {
+          this.isLoading = false;
+          this.cdr.markForCheck();
+          const fieldErrors = err.error?.errors as { message: string }[] | undefined;
+          this.toaster.error(
+            fieldErrors?.length
+              ? fieldErrors.map(e => e.message).join(' ')
+              : 'Failed to load your interventions.'
+          );
+        }
+      });
+  }
+
+  onApplyFilters(): void {
+    this.currentPage = 1;
+    this.loadData();
+  }
+
+  onResetFilters(): void {
+    this.filterForm.reset({ search: '' });
+    this.currentPage = 1;
+    this.loadData();
+  }
+
+  onPageChange(event: PageEvent): void {
+    this.currentPage = event.pageIndex + 1;
+    this.pageSize = event.pageSize;
+    this.loadData();
+  }
+
+  /** True when any filter is set, so the empty state can say "no match" instead of "no work orders". */
+  get hasFilters(): boolean {
+    const f = this.filterForm.value;
+    return !!(f.search || f.statusCode || f.dateFrom || f.dateTo);
   }
 
   action(code: WorkOrderStatusCode): StatusAction {

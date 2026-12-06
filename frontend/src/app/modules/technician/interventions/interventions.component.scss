@@ -82,3 +82,11 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.filter-bar mat-form-field {
+  min-width: 200px;
+}
+
+mat-paginator {
+  border-radius: 12px;
+}

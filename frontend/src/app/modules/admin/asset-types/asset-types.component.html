@@ -9,6 +9,41 @@
   </button>
 </div>
 
+<!-- Filters: search, SLA from, SLA to, in use -->
+<form [formGroup]="filterForm" class="filter-bar" (ngSubmit)="onApplyFilters()">
+  <mat-form-field appearance="outline">
+    <mat-label>Search</mat-label>
+    <input matInput formControlName="search" placeholder="Type name" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="narrow">
+    <mat-label>SLA from (h)</mat-label>
+    <input matInput type="number" min="0" formControlName="minSlaHours" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="narrow">
+    <mat-label>SLA to (h)</mat-label>
+    <input matInput type="number" min="0" formControlName="maxSlaHours" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Used by assets</mat-label>
+    <mat-select formControlName="inUse">
+      <mat-option [value]="null">All</mat-option>
+      <mat-option [value]="true">In use</mat-option>
+      <mat-option [value]="false">Not used</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <div class="filter-actions">
+    <button mat-flat-button color="primary" type="submit">
+      <mat-icon>filter_alt</mat-icon>
+      Apply
+    </button>
+    <button mat-stroked-button type="button" (click)="onResetFilters()">Reset</button>
+  </div>
+</form>
+
 <mat-progress-bar *ngIf="isLoading || isSaving" mode="indeterminate"></mat-progress-bar>
 
 <div class="table-container" *ngIf="items.length > 0">
@@ -43,9 +78,18 @@
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
   </table>
+
+  <mat-paginator
+    [length]="totalItems"
+    [pageSize]="pageSize"
+    [pageIndex]="currentPage - 1"
+    [pageSizeOptions]="[5, 10, 25, 50]"
+    (page)="onPageChange($event)"
+    showFirstLastButtons
+  ></mat-paginator>
 </div>
 
 <div class="no-data" *ngIf="!isLoading && items.length === 0">
   <mat-icon>category</mat-icon>
-  <p>No asset types yet.</p>
+  <p>No asset types match the selected filters.</p>
 </div>
