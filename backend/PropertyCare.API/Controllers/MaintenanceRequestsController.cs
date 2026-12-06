@@ -7,6 +7,7 @@ using PropertyCare.Application.Modules.MaintenanceRequests;
 using PropertyCare.Application.Modules.MaintenanceRequests.Commands.AddComment;
 using PropertyCare.Application.Modules.MaintenanceRequests.Commands.Create;
 using PropertyCare.Application.Modules.MaintenanceRequests.Commands.UploadImage;
+using PropertyCare.Application.Modules.MaintenanceRequests.Queries.ExportForTriage;
 using PropertyCare.Application.Modules.MaintenanceRequests.Queries.GetDetails;
 using PropertyCare.Application.Modules.MaintenanceRequests.Queries.GetImageContent;
 using PropertyCare.Application.Modules.MaintenanceRequests.Queries.ListForTriage;
@@ -50,6 +51,20 @@ public sealed class MaintenanceRequestsController(ISender sender) : ControllerBa
         CancellationToken ct)
     {
         return await sender.Send(query, ct);
+    }
+
+    /// <summary>
+    /// The triage list as a CSV or Excel file (format=csv|xlsx), with the same filters and sorting
+    /// as the list above but without paging.
+    /// </summary>
+    [HttpGet("triage/export")]
+    [Authorize(Roles = UserRoleEntity.Names.Administrator)]
+    public async Task<IActionResult> ExportTriage(
+        [FromQuery] ExportTriageRequestsQuery query,
+        CancellationToken ct)
+    {
+        var file = await sender.Send(query, ct);
+        return File(file.Content, file.ContentType, file.FileName);
     }
 
     /// <summary>

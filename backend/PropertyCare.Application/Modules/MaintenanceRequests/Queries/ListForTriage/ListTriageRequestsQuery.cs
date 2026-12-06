@@ -6,7 +6,7 @@ namespace PropertyCare.Application.Modules.MaintenanceRequests.Queries.ListForTr
 /// Paged, filterable and sortable list of all maintenance requests
 /// used by the administrator triage screen.
 /// </summary>
-public sealed class ListTriageRequestsQuery : BasePagedQuery<ListTriageRequestsQueryDto>
+public sealed class ListTriageRequestsQuery : BasePagedQuery<ListTriageRequestsQueryDto>, ITriageRequestFilters
 {
     public string? Search { get; set; }
     public int? StatusId { get; set; }

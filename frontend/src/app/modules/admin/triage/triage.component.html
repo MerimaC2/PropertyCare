@@ -3,6 +3,26 @@
     <h1>Request triage</h1>
     <p>Review incoming fault reports and assign them to technicians.</p>
   </div>
+  <button
+    mat-stroked-button
+    [matMenuTriggerFor]="exportMenu"
+    [disabled]="exportingFormat !== null"
+    matTooltip="Download every request that matches the filters, not only this page"
+  >
+    <mat-spinner *ngIf="exportingFormat !== null" matButtonIcon diameter="18"></mat-spinner>
+    <mat-icon *ngIf="exportingFormat === null">download</mat-icon>
+    Export
+  </button>
+  <mat-menu #exportMenu="matMenu">
+    <button mat-menu-item (click)="export('xlsx')">
+      <mat-icon>grid_on</mat-icon>
+      <span>Excel (.xlsx)</span>
+    </button>
+    <button mat-menu-item (click)="export('csv')">
+      <mat-icon>description</mat-icon>
+      <span>CSV (.csv)</span>
+    </button>
+  </mat-menu>
 </div>
 
 <!-- Filters -->

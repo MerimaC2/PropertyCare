@@ -4,13 +4,19 @@ import { MatDialog } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
 import { Sort } from '@angular/material/sort';
 import { HttpErrorResponse } from '@angular/common/http';
+import { finalize } from 'rxjs';
 import { LookupsApiService } from '../../../api-services/lookups/lookups-api.service';
 import { TriageLookupsDto } from '../../../api-services/lookups/lookups-api.models';
 import { MaintenanceRequestsApiService } from '../../../api-services/maintenance-requests/maintenance-requests-api.service';
-import { TriageRequestDto } from '../../../api-services/maintenance-requests/maintenance-requests-api.models';
+import {
+  ExportFormat,
+  TriageRequestDto,
+  TriageRequestFilters
+} from '../../../api-services/maintenance-requests/maintenance-requests-api.models';
 import { WorkOrdersApiService } from '../../../api-services/work-orders/work-orders-api.service';
 import { DEFAULT_PAGE_SIZE } from '../../../core/models/paging/page-request';
 import { ToasterService } from '../../../core/services/toaster.service';
+import { FileDownloadService } from '../../../core/services/file-download.service';
 import {
   ConfirmDialogComponent,
   ConfirmDialogData
@@ -47,6 +53,9 @@ export class TriageComponent implements OnInit {
   sortBy: string | null = null;
   sortDesc = true;
 
+  /** Format being exported right now; both export options stay disabled until it ends. */
+  exportingFormat: ExportFormat | null = null;
+
   constructor(
     private formBuilder: FormBuilder,
     private requestsApi: MaintenanceRequestsApiService,
@@ -54,6 +63,7 @@ export class TriageComponent implements OnInit {
     private lookupsApi: LookupsApiService,
     private toaster: ToasterService,
     private dialog: MatDialog,
+    private downloads: FileDownloadService,
     private cdr: ChangeDetectorRef
   ) {
     this.filterForm = this.formBuilder.group({
@@ -79,19 +89,11 @@ export class TriageComponent implements OnInit {
 
   loadData(): void {
     this.isLoading = true;
-    const filters = this.filterForm.value;
 
     this.requestsApi
       .listForTriage({
         paging: { page: this.currentPage, pageSize: this.pageSize },
-        search: filters.search,
-        statusId: filters.statusId,
-        priorityId: filters.priorityId,
-        buildingId: filters.buildingId,
-        dateFrom: filters.dateFrom,
-        dateTo: filters.dateTo,
-        sortBy: this.sortBy,
-        sortDesc: this.sortDesc
+        ...this.currentFilters()
       })
       .subscribe({
         next: result => {
@@ -125,6 +127,39 @@ export class TriageComponent implements OnInit {
     this.currentPage = event.pageIndex + 1;
     this.pageSize = event.pageSize;
     this.loadData();
+  }
+
+  /** The filters and sorting the list uses, so an export contains exactly the rows on the screen. */
+  private currentFilters(): TriageRequestFilters {
+    const filters = this.filterForm.value;
+    return {
+      search: filters.search,
+      statusId: filters.statusId,
+      priorityId: filters.priorityId,
+      buildingId: filters.buildingId,
+      dateFrom: filters.dateFrom,
+      dateTo: filters.dateTo,
+      sortBy: this.sortBy,
+      sortDesc: this.sortDesc
+    };
+  }
+
+  /** Every row matching the filters (not only this page) as CSV or Excel. */
+  export(format: ExportFormat): void {
+    if (this.exportingFormat !== null) return;
+
+    this.exportingFormat = format;
+    this.cdr.markForCheck();
+
+    this.downloads
+      .save(this.requestsApi.exportTriage(this.currentFilters(), format), `triage.${format}`)
+      .pipe(
+        finalize(() => {
+          this.exportingFormat = null;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({ error: () => {} }); // the download service already showed the message
   }
 
   /** MatSort event mapped to backend sorting parameters. */
