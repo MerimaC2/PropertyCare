@@ -7,6 +7,7 @@ using PropertyCare.Domain.Entities.Identity;
 using PropertyCare.Infrastructure.Auth;
 using PropertyCare.Infrastructure.Database;
 using PropertyCare.Infrastructure.Database.Seeders;
+using PropertyCare.Infrastructure.Reports;
 
 namespace PropertyCare.Infrastructure;
 
@@ -38,6 +39,12 @@ public static class DependencyInjection
 
         // Demo data seeding
         services.AddScoped<IDatabaseSeeder, DynamicDataSeeder>();
+
+        // PDF reports. QuestPDF is free under its Community license (individuals, students,
+        // companies under 1M USD revenue); the license type has to be set before the first document.
+        QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+        services.AddSingleton(config.GetSection(ReportOptions.SectionName).Get<ReportOptions>() ?? new ReportOptions());
+        services.AddSingleton<IReportPdfRenderer, QuestPdfReportRenderer>();
 
         return services;
     }

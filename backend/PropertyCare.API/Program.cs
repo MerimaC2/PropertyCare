@@ -18,7 +18,9 @@ builder.Services.AddCors(options =>
         policy.WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
                 ?? ["http://localhost:4200"])
             .AllowAnyMethod()
-            .AllowAnyHeader();
+            .AllowAnyHeader()
+            // The SPA reads the file name of a PDF download from this header.
+            .WithExposedHeaders("Content-Disposition");
     });
 });
 
