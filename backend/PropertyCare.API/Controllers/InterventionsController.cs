@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PropertyCare.Application.Common;
 using PropertyCare.Application.Modules.Interventions;
 using PropertyCare.Application.Modules.Interventions.Commands.AddWorkLog;
 using PropertyCare.Application.Modules.Interventions.Queries.ListMine;
@@ -14,11 +15,12 @@ namespace PropertyCare.API.Controllers;
 [Authorize(Roles = UserRoleEntity.Names.Technician)]
 public sealed class InterventionsController(ISender sender) : ControllerBase
 {
-    /// <summary>The current technician's work orders with their logged work.</summary>
+    /// <summary>The current technician's work orders with their logged work, paged and filtered.</summary>
     [HttpGet]
-    public async Task<IReadOnlyList<InterventionDto>> ListMine(CancellationToken ct)
+    public async Task<PageResult<InterventionDto>> ListMine(
+        [FromQuery] ListMyInterventionsQuery query, CancellationToken ct)
     {
-        return await sender.Send(new ListMyInterventionsQuery(), ct);
+        return await sender.Send(query, ct);
     }
 
     /// <summary>Logs work (note + minutes spent) on one of the technician's work orders.</summary>
