@@ -76,6 +76,16 @@
         Details
       </a>
       <button
+        mat-stroked-button
+        [disabled]="downloadingId !== null"
+        (click)="downloadPdf(item)"
+        matTooltip="Download this work order as a PDF"
+      >
+        <mat-spinner *ngIf="downloadingId === item.workOrderId" matButtonIcon diameter="18"></mat-spinner>
+        <mat-icon *ngIf="downloadingId !== item.workOrderId">picture_as_pdf</mat-icon>
+        PDF
+      </button>
+      <button
         mat-flat-button
         *ngFor="let code of item.nextStatusCodes"
         [color]="code === 'CANCELLED' ? 'warn' : 'primary'"
