@@ -41,6 +41,15 @@ public sealed class LocalFileStorageService : IFileStorageService
         return relativePath;
     }
 
+    public async Task SaveAtAsync(string relativePath, Stream content, CancellationToken ct)
+    {
+        var absolutePath = ToAbsolutePath(relativePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(absolutePath)!);
+
+        await using var target = new FileStream(absolutePath, FileMode.Create);
+        await content.CopyToAsync(target, ct);
+    }
+
     public Stream? OpenRead(string relativePath)
     {
         var absolutePath = ToAbsolutePath(relativePath);

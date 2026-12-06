@@ -112,9 +112,18 @@ public class DatabaseContext : DbContext, IAppDbContext
             .HasQueryFilter(t => t.User.TenantId == CurrentTenantId);
     }
 
+    /// <summary>
+    /// Turns the automatic audit trail off. Only the demo seeder uses it: it writes its own audit
+    /// rows, by the people and at the times its stories say.
+    /// </summary>
+    internal bool AuditTrailSuspended { get; set; }
+
     public override async Task<int> SaveChangesAsync(CancellationToken ct = default)
     {
         StampAuditFields();
+
+        if (AuditTrailSuspended)
+            return await base.SaveChangesAsync(ct);
 
         var audited = AuditTrail.Collect(ChangeTracker);
         if (audited.Count == 0)

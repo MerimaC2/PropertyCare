@@ -28,6 +28,14 @@ public sealed class FakeFileStorageService : IFileStorageService
         return relativePath;
     }
 
+    public async Task SaveAtAsync(string relativePath, Stream content, CancellationToken ct)
+    {
+        using var buffer = new MemoryStream();
+        await content.CopyToAsync(buffer, ct);
+        _files[relativePath] = buffer.ToArray();
+        SavedPaths.Add(relativePath);
+    }
+
     public Stream? OpenRead(string relativePath)
         => _files.TryGetValue(relativePath, out var bytes) ? new MemoryStream(bytes) : null;
 

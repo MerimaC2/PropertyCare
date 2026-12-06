@@ -13,6 +13,12 @@ public interface IFileStorageService
     /// </summary>
     Task<string> SaveAsync(string subfolder, string extension, Stream content, CancellationToken ct);
 
+    /// <summary>
+    /// Saves <paramref name="content"/> at a fixed storage-root-relative path, replacing what is
+    /// there. Only for files the server itself provides, such as the seed photos, never for uploads.
+    /// </summary>
+    Task SaveAtAsync(string relativePath, Stream content, CancellationToken ct);
+
     /// <summary>Opens a stored file for reading, or returns null when it no longer exists.</summary>
     Stream? OpenRead(string relativePath);
 
