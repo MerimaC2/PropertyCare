@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpEvent } from '@angular/common/http';
+import { HttpClient, HttpEvent, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { buildHttpParams } from '../../core/models/build-http-params';
@@ -7,8 +7,10 @@ import { PageResult } from '../../core/models/paging/page-result';
 import {
   AddRequestCommentCommand,
   CreateMaintenanceRequestCommand,
+  ExportFormat,
   ListMyMaintenanceRequestsQuery,
   ListTriageRequestsQuery,
+  TriageRequestFilters,
   MyMaintenanceRequestDto,
   RequestCommentDto,
   RequestDetailsDto,
@@ -34,6 +36,12 @@ export class MaintenanceRequestsApiService {
   listForTriage(query: ListTriageRequestsQuery): Observable<PageResult<TriageRequestDto>> {
     const params = buildHttpParams(query as unknown as Record<string, unknown>);
     return this.http.get<PageResult<TriageRequestDto>>(`${this.apiUrl}/triage`, { params });
+  }
+
+  /** The triage list with the same filters as a CSV or Excel file (full response, for the file name). */
+  exportTriage(filters: TriageRequestFilters, format: ExportFormat): Observable<HttpResponse<Blob>> {
+    const params = buildHttpParams({ ...filters, format } as unknown as Record<string, unknown>);
+    return this.http.get(`${this.apiUrl}/triage/export`, { params, responseType: 'blob', observe: 'response' });
   }
 
   /** Full details of one request; the backend decides by role whether the caller may see it. */

@@ -20,7 +20,7 @@ export class FileDownloadService {
     return request.pipe(
       map(response => {
         this.saveBlob(response.body!, this.fileName(response) ?? fallbackName);
-        this.toaster.success('Report downloaded.');
+        this.toaster.success('File downloaded.');
       }),
       catchError((err: HttpErrorResponse) =>
         from(this.errorMessage(err)).pipe(
@@ -52,7 +52,7 @@ export class FileDownloadService {
 
   /** With responseType 'blob' the error body is a Blob too, so the JSON message has to be read from it. */
   private async errorMessage(err: HttpErrorResponse): Promise<string> {
-    const fallback = 'Failed to create the report.';
+    const fallback = 'Failed to create the file.';
     if (!(err.error instanceof Blob)) {
       return err.error?.message ?? fallback;
     }

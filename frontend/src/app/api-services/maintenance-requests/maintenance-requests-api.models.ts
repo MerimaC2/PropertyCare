@@ -23,8 +23,8 @@ export interface ListMyMaintenanceRequestsQuery {
   dateTo?: Date | null;
 }
 
-export interface ListTriageRequestsQuery {
-  paging: PageRequest;
+/** The triage filters and sorting; the list adds paging, the export adds the format. */
+export interface TriageRequestFilters {
   search?: string | null;
   statusId?: number | null;
   priorityId?: number | null;
@@ -34,6 +34,12 @@ export interface ListTriageRequestsQuery {
   sortBy?: string | null;
   sortDesc?: boolean;
 }
+
+export interface ListTriageRequestsQuery extends TriageRequestFilters {
+  paging: PageRequest;
+}
+
+export type ExportFormat = 'csv' | 'xlsx';
 
 // === DTOs ===
 
