@@ -15,6 +15,11 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.19.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Demo photos for the seeded requests; DynamicDataSeeder writes them to the file storage. -->
+    <EmbeddedResource Include="Database\Seeders\Images\*.png" LogicalName="SeedImages.%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
