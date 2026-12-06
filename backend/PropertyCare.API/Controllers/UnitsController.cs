@@ -1,10 +1,12 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PropertyCare.Application.Common;
 using PropertyCare.Application.Modules.Facilities.Units;
 using PropertyCare.Application.Modules.Facilities.Units.Commands.Create;
 using PropertyCare.Application.Modules.Facilities.Units.Commands.Delete;
 using PropertyCare.Application.Modules.Facilities.Units.Commands.Update;
+using PropertyCare.Application.Modules.Facilities.Units.Queries.List;
 using PropertyCare.Application.Modules.Facilities.Units.Queries.ListByBuilding;
 using PropertyCare.Domain.Entities.Identity;
 
@@ -15,8 +17,15 @@ namespace PropertyCare.API.Controllers;
 [Authorize(Roles = UserRoleEntity.Names.Administrator)]
 public sealed class UnitsController(ISender sender) : ControllerBase
 {
-    /// <summary>Units of the given building.</summary>
+    /// <summary>Paged list of units with 5 filters.</summary>
     [HttpGet]
+    public async Task<PageResult<UnitDto>> List([FromQuery] ListUnitsQuery query, CancellationToken ct)
+    {
+        return await sender.Send(query, ct);
+    }
+
+    /// <summary>All units of the given building, unpaged (for dropdowns).</summary>
+    [HttpGet("by-building")]
     public async Task<IReadOnlyList<UnitDto>> ListByBuilding(
         [FromQuery] int buildingId, CancellationToken ct)
     {
