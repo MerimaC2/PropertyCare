@@ -53,6 +53,7 @@ export interface MyMaintenanceRequestDto {
 export interface TriageRequestDto {
   id: number;
   title: string;
+  description: string;
   buildingName: string;
   unitLabel?: string | null;
   priorityName: string;
@@ -72,4 +73,59 @@ export interface RequestImageDto {
   contentType: string;
   sizeBytes: number;
   url: string;
+}
+
+/** A comment on a request. `isMine` marks the current user's own comments. */
+export interface RequestCommentDto {
+  id: number;
+  text: string;
+  authorName: string;
+  authorRole: string;
+  isMine: boolean;
+  createdAtUtc: string;
+}
+
+export interface AddRequestCommentCommand {
+  text: string;
+}
+
+export interface RequestWorkOrderDto {
+  id: number;
+  technicianName: string;
+  statusName: string;
+  /** Note the administrator wrote when assigning the request. */
+  note?: string | null;
+  totalMinutes: number;
+  createdAtUtc: string;
+}
+
+/** One row of the status timeline. */
+export interface RequestStatusHistoryDto {
+  fromStatusName?: string | null;
+  toStatusName: string;
+  changedByName: string;
+  note?: string | null;
+  createdAtUtc: string;
+}
+
+/** Everything about one request, for the details screen of every role. */
+export interface RequestDetailsDto {
+  id: number;
+  title: string;
+  description: string;
+  buildingName: string;
+  buildingAddress?: string | null;
+  unitLabel?: string | null;
+  assetName?: string | null;
+  priorityName: string;
+  priorityAbrv: string;
+  statusName: string;
+  statusAbrv: string;
+  statusIsTerminal: boolean;
+  createdByName: string;
+  createdAtUtc: string;
+  workOrder?: RequestWorkOrderDto | null;
+  images: RequestImageDto[];
+  history: RequestStatusHistoryDto[];
+  comments: RequestCommentDto[];
 }
