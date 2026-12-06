@@ -33,6 +33,16 @@
     <p class="muted no-logs" *ngIf="item.logs.length === 0">No work logged yet.</p>
 
     <div class="card-actions">
+      <button
+        mat-flat-button
+        *ngFor="let code of item.nextStatusCodes"
+        [color]="code === 'CANCELLED' ? 'warn' : 'primary'"
+        [disabled]="changingId === item.workOrderId"
+        (click)="changeStatus(item, code)"
+      >
+        <mat-icon>{{ action(code).icon }}</mat-icon>
+        {{ actionLabel(item, code) }}
+      </button>
       <!-- A disabled Material button swallows pointer events, so the tooltip sits on a wrapper. -->
       <span
         [matTooltip]="
