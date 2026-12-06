@@ -8,6 +8,7 @@ using PropertyCare.Infrastructure.Auth;
 using PropertyCare.Infrastructure.Database;
 using PropertyCare.Infrastructure.Database.Seeders;
 using PropertyCare.Infrastructure.Export;
+using PropertyCare.Infrastructure.Jobs;
 using PropertyCare.Infrastructure.Reports;
 
 namespace PropertyCare.Infrastructure;
@@ -49,6 +50,14 @@ public static class DependencyInjection
 
         // CSV / Excel exports (Excel with ClosedXML, MIT license)
         services.AddSingleton<ITableExportWriter, TableExportWriter>();
+
+        // Background jobs: the scheduler (a hosted service that starts with the API), the runner it
+        // shares with "Run now", and the per-scope tenant a job works for.
+        services.AddSingleton(config.GetSection(JobsOptions.SectionName).Get<JobsOptions>() ?? new JobsOptions());
+        services.AddScoped<JobExecutionContext>();
+        services.AddSingleton<ScheduledJobRunner>();
+        services.AddSingleton<IScheduledJobRunner>(sp => sp.GetRequiredService<ScheduledJobRunner>());
+        services.AddHostedService<JobSchedulerService>();
 
         return services;
     }

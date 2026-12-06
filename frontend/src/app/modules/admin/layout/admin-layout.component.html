@@ -17,6 +17,7 @@
     <a mat-menu-item routerLink="map"><mat-icon>map</mat-icon><span>Map</span></a>
     <a mat-menu-item routerLink="reports"><mat-icon>picture_as_pdf</mat-icon><span>Reports</span></a>
     <a mat-menu-item routerLink="audit-log"><mat-icon>history</mat-icon><span>Audit log</span></a>
+    <a mat-menu-item routerLink="jobs"><mat-icon>schedule</mat-icon><span>Scheduled jobs</span></a>
   </mat-menu>
 
   <div class="brand" routerLink="/">
@@ -58,11 +59,17 @@
       <mat-icon>picture_as_pdf</mat-icon>
       Reports
     </a>
-    <a mat-button routerLink="audit-log" routerLinkActive="active-link">
-      <mat-icon>history</mat-icon>
-      Audit log
-    </a>
+    <!-- Audit log and jobs share one menu, so the toolbar still fits on a laptop screen. -->
+    <button mat-button [matMenuTriggerFor]="systemMenu" [class.active-link]="isSystemPage()">
+      <mat-icon>admin_panel_settings</mat-icon>
+      System
+      <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+    </button>
   </nav>
+  <mat-menu #systemMenu="matMenu">
+    <a mat-menu-item routerLink="audit-log"><mat-icon>history</mat-icon><span>Audit log</span></a>
+    <a mat-menu-item routerLink="jobs"><mat-icon>schedule</mat-icon><span>Scheduled jobs</span></a>
+  </mat-menu>
 
   <span class="spacer"></span>
 

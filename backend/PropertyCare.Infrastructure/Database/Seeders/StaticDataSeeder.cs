@@ -92,6 +92,7 @@ public static class StaticDataSeeder
     {
         modelBuilder.Entity<JobTypeEntity>().HasData(
             new JobTypeEntity { Id = 1, TenantId = 1, Abrv = "INSPECT", Name = "Inspection", CreatedAtUtc = SeedDateUtc },
-            new JobTypeEntity { Id = 2, TenantId = 1, Abrv = "PREVENT", Name = "Preventive maintenance", CreatedAtUtc = SeedDateUtc });
+            new JobTypeEntity { Id = 2, TenantId = 1, Abrv = "PREVENT", Name = "Preventive maintenance", CreatedAtUtc = SeedDateUtc },
+            new JobTypeEntity { Id = 3, TenantId = 1, Abrv = "STALE_REQUESTS", Name = "Stale request reminder", CreatedAtUtc = SeedDateUtc });
     }
 }

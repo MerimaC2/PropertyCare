@@ -266,10 +266,13 @@ public class DynamicDataSeeder : IDatabaseSeeder
                 CreatedAtUtc = nowUtc.AddDays(-3)
             });
 
-        // --- Scheduled jobs (job type ids: 1 inspection, 2 preventive) ---
+        // --- Scheduled jobs (job type ids: 1 inspection, 2 preventive, 3 stale request reminder) ---
+        // Weekly inspection on Monday 06:00, preventive maintenance on the 1st at 07:00, and the
+        // reminder every day at 08:00 (local time). The scheduler fills in the next run itself.
         _ctx.ScheduledJobs.AddRange(
-            new ScheduledJobEntity { TenantId = TenantId, JobTypeId = 1, Schedule = "0 6 * * 1", CreatedAtUtc = nowUtc.AddDays(-30) },
-            new ScheduledJobEntity { TenantId = TenantId, JobTypeId = 2, Schedule = "0 7 1 * *", CreatedAtUtc = nowUtc.AddDays(-30) });
+            new ScheduledJobEntity { TenantId = TenantId, JobTypeId = 1, Building = alpha, Schedule = "0 6 * * 1", CreatedAtUtc = nowUtc.AddDays(-30) },
+            new ScheduledJobEntity { TenantId = TenantId, JobTypeId = 2, Building = park, Schedule = "0 7 1 * *", CreatedAtUtc = nowUtc.AddDays(-30) },
+            new ScheduledJobEntity { TenantId = TenantId, JobTypeId = 3, Schedule = "0 8 * * *", CreatedAtUtc = nowUtc.AddDays(-30) });
 
         await _ctx.SaveChangesAsync(ct);
     }

@@ -58,6 +58,7 @@ public class DatabaseContext : DbContext, IAppDbContext
     public DbSet<NotificationEntity> Notifications => Set<NotificationEntity>();
     public DbSet<JobTypeEntity> JobTypes => Set<JobTypeEntity>();
     public DbSet<ScheduledJobEntity> ScheduledJobs => Set<ScheduledJobEntity>();
+    public DbSet<JobRunEntity> JobRuns => Set<JobRunEntity>();
     public DbSet<AuditLogEntity> AuditLogs => Set<AuditLogEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

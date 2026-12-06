@@ -1128,6 +1128,63 @@ namespace PropertyCare.Infrastructure.Migrations
                     b.ToTable("AuditLogs", (string)null);
                 });
 
+            modelBuilder.Entity("PropertyCare.Domain.Entities.System.JobRunEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FinishedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ScheduledJobId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Trigger")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int?>("TriggeredByUserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TriggeredByUserId");
+
+                    b.HasIndex("ScheduledJobId", "StartedAtUtc");
+
+                    b.ToTable("JobRuns", (string)null);
+                });
+
             modelBuilder.Entity("PropertyCare.Domain.Entities.System.JobTypeEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -1182,6 +1239,15 @@ namespace PropertyCare.Infrastructure.Migrations
                             CreatedAtUtc = new DateTime(2026, 1, 15, 8, 0, 0, 0, DateTimeKind.Utc),
                             IsDeleted = false,
                             Name = "Preventive maintenance",
+                            TenantId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Abrv = "STALE_REQUESTS",
+                            CreatedAtUtc = new DateTime(2026, 1, 15, 8, 0, 0, 0, DateTimeKind.Utc),
+                            IsDeleted = false,
+                            Name = "Stale request reminder",
                             TenantId = 1
                         });
                 });
@@ -1242,6 +1308,9 @@ namespace PropertyCare.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("BuildingId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
@@ -1251,7 +1320,13 @@ namespace PropertyCare.Infrastructure.Migrations
                     b.Property<int>("JobTypeId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("LastRunAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("NextRunAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Schedule")
@@ -1263,6 +1338,8 @@ namespace PropertyCare.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BuildingId");
 
                     b.HasIndex("JobTypeId");
 
@@ -1633,6 +1710,32 @@ namespace PropertyCare.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("PropertyCare.Domain.Entities.System.JobRunEntity", b =>
+                {
+                    b.HasOne("PropertyCare.Domain.Entities.System.ScheduledJobEntity", "ScheduledJob")
+                        .WithMany("Runs")
+                        .HasForeignKey("ScheduledJobId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PropertyCare.Domain.Entities.Identity.TenantEntity", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PropertyCare.Domain.Entities.Identity.AppUserEntity", "TriggeredByUser")
+                        .WithMany()
+                        .HasForeignKey("TriggeredByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ScheduledJob");
+
+                    b.Navigation("Tenant");
+
+                    b.Navigation("TriggeredByUser");
+                });
+
             modelBuilder.Entity("PropertyCare.Domain.Entities.System.JobTypeEntity", b =>
                 {
                     b.HasOne("PropertyCare.Domain.Entities.Identity.TenantEntity", "Tenant")
@@ -1665,6 +1768,11 @@ namespace PropertyCare.Infrastructure.Migrations
 
             modelBuilder.Entity("PropertyCare.Domain.Entities.System.ScheduledJobEntity", b =>
                 {
+                    b.HasOne("PropertyCare.Domain.Entities.Facilities.BuildingEntity", "Building")
+                        .WithMany()
+                        .HasForeignKey("BuildingId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("PropertyCare.Domain.Entities.System.JobTypeEntity", "JobType")
                         .WithMany("ScheduledJobs")
                         .HasForeignKey("JobTypeId")
@@ -1676,6 +1784,8 @@ namespace PropertyCare.Infrastructure.Migrations
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Building");
 
                     b.Navigation("JobType");
 
@@ -1751,6 +1861,11 @@ namespace PropertyCare.Infrastructure.Migrations
             modelBuilder.Entity("PropertyCare.Domain.Entities.System.JobTypeEntity", b =>
                 {
                     b.Navigation("ScheduledJobs");
+                });
+
+            modelBuilder.Entity("PropertyCare.Domain.Entities.System.ScheduledJobEntity", b =>
+                {
+                    b.Navigation("Runs");
                 });
 #pragma warning restore 612, 618
         }
