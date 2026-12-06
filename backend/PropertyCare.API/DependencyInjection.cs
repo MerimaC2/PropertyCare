@@ -7,6 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using PropertyCare.API.Middleware;
 using PropertyCare.API.Models;
+using PropertyCare.API.RateLimiting;
 using PropertyCare.API.Services;
 using PropertyCare.Application.Abstractions;
 using PropertyCare.Application.Common;
@@ -100,6 +101,9 @@ public static class DependencyInjection
                 { new OpenApiSecuritySchemeReference("Bearer", doc), new List<string>() }
             });
         });
+
+        // Per-IP limits on login and refresh (429 when exceeded)
+        services.AddAuthRateLimiting(config);
 
         // Uniform exception responses
         services.AddExceptionHandler<AppExceptionHandler>();

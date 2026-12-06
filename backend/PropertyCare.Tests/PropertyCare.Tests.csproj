@@ -20,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\PropertyCare.API\PropertyCare.API.csproj" />
     <ProjectReference Include="..\PropertyCare.Application\PropertyCare.Application.csproj" />
     <ProjectReference Include="..\PropertyCare.Infrastructure\PropertyCare.Infrastructure.csproj" />
   </ItemGroup>
