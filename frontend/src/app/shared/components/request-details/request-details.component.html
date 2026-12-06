@@ -93,9 +93,10 @@
       </form>
     </mat-card>
 
-    <!-- Work log: staff only (the backend sends no entries to reporters); the assigned technician can add to it. -->
-    <mat-card class="section" *ngIf="details.workOrder as workOrder">
-      <ng-container *ngIf="workOrder.isMine || workOrder.logs.length > 0">
+    <!-- Work log: staff only (the backend sends no entries to reporters); the assigned technician can add to it.
+         The card itself is hidden when there is nothing to show, so no empty card is left behind. -->
+    <ng-container *ngIf="details.workOrder as workOrder">
+      <mat-card class="section" *ngIf="workOrder.isMine || workOrder.logs.length > 0">
         <div class="section-head">
           <h2>Work log</h2>
           <!-- A disabled Material button swallows pointer events, so the tooltip sits on a wrapper. -->
@@ -116,8 +117,8 @@
           </div>
         </div>
         <p class="muted" *ngIf="workOrder.logs.length === 0">No work logged yet.</p>
-      </ng-container>
-    </mat-card>
+      </mat-card>
+    </ng-container>
   </div>
 
   <div class="side-column">
