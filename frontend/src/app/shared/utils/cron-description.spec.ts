@@ -19,16 +19,16 @@ describe('describeCron', () => {
 describe('explainCron', () => {
   it('explains every field', () => {
     expect(explainCron('0 6 * * 1')).toBe(
-      '0 6 * * 1 · minute 0 · hour 6 · any day of the month · every month · Monday'
+      '0 6 * * 1\nminute 0 · hour 6 · any day of the month · every month · Monday'
     );
     expect(explainCron('0 7 1 * *')).toBe(
-      '0 7 1 * * · minute 0 · hour 7 · day 1 of the month · every month · any day of the week'
+      '0 7 1 * *\nminute 0 · hour 7 · day 1 of the month · every month · any day of the week'
     );
   });
 
   it('names months and keeps ranges and lists as they are', () => {
     expect(explainCron('0 9 1 3 1-5')).toBe(
-      '0 9 1 3 1-5 · minute 0 · hour 9 · day 1 of the month · March · weekday 1-5'
+      '0 9 1 3 1-5\nminute 0 · hour 9 · day 1 of the month · March · weekday 1-5'
     );
   });
 

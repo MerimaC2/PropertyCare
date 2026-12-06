@@ -260,3 +260,17 @@ body.dark-theme {
 a {
   color: inherit;
 }
+
+// Scheduled jobs: the cron tooltip, the expression on the first line in a code font and the
+// explanation below. The tooltip is drawn in an overlay at the end of <body>, so its style lives here.
+.cron-tooltip .mdc-tooltip__surface {
+  white-space: pre-line;
+  text-align: left;
+  max-width: 320px;
+}
+
+.cron-tooltip .mdc-tooltip__surface::first-line {
+  font-family: 'Roboto Mono', Consolas, monospace;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
