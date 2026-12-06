@@ -1,11 +1,12 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PropertyCare.Application.Common;
 using PropertyCare.Application.Modules.Facilities.Assets;
 using PropertyCare.Application.Modules.Facilities.Assets.Commands.Create;
 using PropertyCare.Application.Modules.Facilities.Assets.Commands.Delete;
 using PropertyCare.Application.Modules.Facilities.Assets.Commands.Update;
-using PropertyCare.Application.Modules.Facilities.Assets.Queries.ListByUnit;
+using PropertyCare.Application.Modules.Facilities.Assets.Queries.List;
 using PropertyCare.Domain.Entities.Identity;
 
 namespace PropertyCare.API.Controllers;
@@ -15,12 +16,11 @@ namespace PropertyCare.API.Controllers;
 [Authorize(Roles = UserRoleEntity.Names.Administrator)]
 public sealed class AssetsController(ISender sender) : ControllerBase
 {
-    /// <summary>Assets of the given unit.</summary>
+    /// <summary>Paged list of assets with 5 filters.</summary>
     [HttpGet]
-    public async Task<IReadOnlyList<AssetDto>> ListByUnit(
-        [FromQuery] int unitId, CancellationToken ct)
+    public async Task<PageResult<AssetDto>> List([FromQuery] ListAssetsQuery query, CancellationToken ct)
     {
-        return await sender.Send(new ListAssetsByUnitQuery { UnitId = unitId }, ct);
+        return await sender.Send(query, ct);
     }
 
     /// <summary>Creates an asset in a unit.</summary>
