@@ -1,6 +1,6 @@
 <mat-toolbar color="primary" class="layout-toolbar">
   <button
-    *ngIf="layout.isHandset()"
+    *ngIf="layout.isAdminMenuOnly()"
     mat-icon-button
     [matMenuTriggerFor]="navMenu"
     aria-label="Open navigation menu"
@@ -26,43 +26,102 @@
     <span class="brand__badge">Admin</span>
   </div>
 
-  <nav class="nav-links" *ngIf="!layout.isHandset()">
-    <a mat-button routerLink="dashboard" routerLinkActive="active-link">
+  <!-- On a laptop the links show only their icons (the tooltip names them), so all nine fit. -->
+  <nav
+    class="nav-links"
+    *ngIf="!layout.isAdminMenuOnly()"
+    [class.icon-only]="layout.isCompactToolbar()"
+  >
+    <a
+      mat-button
+      routerLink="dashboard"
+      routerLinkActive="active-link"
+      matTooltip="Dashboard"
+      [matTooltipDisabled]="!layout.isCompactToolbar()"
+    >
       <mat-icon>dashboard</mat-icon>
-      Dashboard
+      <span class="nav-label">Dashboard</span>
     </a>
-    <a mat-button routerLink="triage" routerLinkActive="active-link">
+    <a
+      mat-button
+      routerLink="triage"
+      routerLinkActive="active-link"
+      matTooltip="Triage"
+      [matTooltipDisabled]="!layout.isCompactToolbar()"
+    >
       <mat-icon>assignment_ind</mat-icon>
-      Triage
+      <span class="nav-label">Triage</span>
     </a>
-    <a mat-button routerLink="buildings" routerLinkActive="active-link">
+    <a
+      mat-button
+      routerLink="buildings"
+      routerLinkActive="active-link"
+      matTooltip="Buildings"
+      [matTooltipDisabled]="!layout.isCompactToolbar()"
+    >
       <mat-icon>domain</mat-icon>
-      Buildings
+      <span class="nav-label">Buildings</span>
     </a>
-    <a mat-button routerLink="units" routerLinkActive="active-link">
+    <a
+      mat-button
+      routerLink="units"
+      routerLinkActive="active-link"
+      matTooltip="Units"
+      [matTooltipDisabled]="!layout.isCompactToolbar()"
+    >
       <mat-icon>meeting_room</mat-icon>
-      Units
+      <span class="nav-label">Units</span>
     </a>
-    <a mat-button routerLink="assets" routerLinkActive="active-link">
+    <a
+      mat-button
+      routerLink="assets"
+      routerLinkActive="active-link"
+      matTooltip="Assets"
+      [matTooltipDisabled]="!layout.isCompactToolbar()"
+    >
       <mat-icon>build</mat-icon>
-      Assets
+      <span class="nav-label">Assets</span>
     </a>
-    <a mat-button routerLink="asset-types" routerLinkActive="active-link">
+    <a
+      mat-button
+      routerLink="asset-types"
+      routerLinkActive="active-link"
+      matTooltip="Types"
+      [matTooltipDisabled]="!layout.isCompactToolbar()"
+    >
       <mat-icon>category</mat-icon>
-      Types
+      <span class="nav-label">Types</span>
     </a>
-    <a mat-button routerLink="map" routerLinkActive="active-link">
+    <a
+      mat-button
+      routerLink="map"
+      routerLinkActive="active-link"
+      matTooltip="Map"
+      [matTooltipDisabled]="!layout.isCompactToolbar()"
+    >
       <mat-icon>map</mat-icon>
-      Map
+      <span class="nav-label">Map</span>
     </a>
-    <a mat-button routerLink="reports" routerLinkActive="active-link">
+    <a
+      mat-button
+      routerLink="reports"
+      routerLinkActive="active-link"
+      matTooltip="Reports"
+      [matTooltipDisabled]="!layout.isCompactToolbar()"
+    >
       <mat-icon>picture_as_pdf</mat-icon>
-      Reports
+      <span class="nav-label">Reports</span>
     </a>
     <!-- Audit log and jobs share one menu, so the toolbar still fits on a laptop screen. -->
-    <button mat-button [matMenuTriggerFor]="systemMenu" [class.active-link]="isSystemPage()">
+    <button
+      mat-button
+      [matMenuTriggerFor]="systemMenu"
+      [class.active-link]="isSystemPage()"
+      matTooltip="System"
+      [matTooltipDisabled]="!layout.isCompactToolbar()"
+    >
       <mat-icon>admin_panel_settings</mat-icon>
-      System
+      <span class="nav-label">System</span>
       <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
     </button>
   </nav>
@@ -97,12 +156,24 @@
     <mat-icon>notifications</mat-icon>
   </a>
 
-  <button mat-button [matMenuTriggerFor]="userMenu" class="user-button">
+  <!-- On a phone just the icon, like the buttons next to it; the name is in the menu. -->
+  <button
+    *ngIf="layout.isCompactToolbar(); else userWithName"
+    mat-icon-button
+    [matMenuTriggerFor]="userMenu"
+    aria-label="Account menu"
+  >
     <mat-icon>account_circle</mat-icon>
-    <span *ngIf="!layout.isHandset()">{{ user?.fullName }}</span>
   </button>
+  <ng-template #userWithName>
+    <button mat-button [matMenuTriggerFor]="userMenu" class="user-button">
+      <mat-icon>account_circle</mat-icon>
+      <span class="user-name">{{ user?.fullName }}</span>
+    </button>
+  </ng-template>
   <mat-menu #userMenu="matMenu">
     <div class="user-menu-info" mat-menu-item disabled>
+      <strong>{{ user?.fullName }}</strong>
       <small>{{ user?.email }} &middot; {{ user?.role }}</small>
     </div>
     <a mat-menu-item routerLink="settings">

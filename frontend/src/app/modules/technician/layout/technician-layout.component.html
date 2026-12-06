@@ -11,9 +11,7 @@
     <a mat-menu-item routerLink="interventions">
       <mat-icon>engineering</mat-icon><span>My interventions</span>
     </a>
-    <a mat-menu-item routerLink="board">
-      <mat-icon>view_kanban</mat-icon><span>Board</span>
-    </a>
+    <a mat-menu-item routerLink="board"> <mat-icon>view_kanban</mat-icon><span>Board</span> </a>
   </mat-menu>
 
   <div class="brand" routerLink="/">
@@ -58,12 +56,24 @@
     <mat-icon>notifications</mat-icon>
   </a>
 
-  <button mat-button [matMenuTriggerFor]="userMenu" class="user-button">
+  <!-- On a phone just the icon, like the buttons next to it; the name is in the menu. -->
+  <button
+    *ngIf="layout.isHandset(); else userWithName"
+    mat-icon-button
+    [matMenuTriggerFor]="userMenu"
+    aria-label="Account menu"
+  >
     <mat-icon>account_circle</mat-icon>
-    <span *ngIf="!layout.isHandset()">{{ user?.fullName }}</span>
   </button>
+  <ng-template #userWithName>
+    <button mat-button [matMenuTriggerFor]="userMenu" class="user-button">
+      <mat-icon>account_circle</mat-icon>
+      <span class="user-name">{{ user?.fullName }}</span>
+    </button>
+  </ng-template>
   <mat-menu #userMenu="matMenu">
     <div class="user-menu-info" mat-menu-item disabled>
+      <strong>{{ user?.fullName }}</strong>
       <small>{{ user?.email }} &middot; {{ user?.role }}</small>
     </div>
     <a mat-menu-item routerLink="settings">

@@ -202,6 +202,55 @@ public class ScheduledJobsTests
         Assert.Null(jobs[futureId].LastRunAtUtc);
     }
 
+    [Fact]
+    public async Task Scheduler_SleepsUntilTheEarliestNextRun()
+    {
+        await using var services = BuildServices();
+        await using (var scope = services.CreateAsyncScope())
+        {
+            var ctx = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+            ctx.Database.EnsureCreated();
+            AddJob(ctx, jobTypeId: 3, buildingId: null, nextRunAtUtc: DateTime.UtcNow.AddMinutes(50));
+            AddJob(ctx, jobTypeId: 3, buildingId: null, nextRunAtUtc: DateTime.UtcNow.AddMinutes(20));
+            var deleted = AddJob(ctx, jobTypeId: 3, buildingId: null, nextRunAtUtc: DateTime.UtcNow.AddMinutes(5));
+            deleted.IsDeleted = true;
+            ctx.SaveChanges();
+        }
+
+        var scheduler = new JobSchedulerService(
+            services.GetRequiredService<IServiceScopeFactory>(),
+            services.GetRequiredService<ScheduledJobRunner>(),
+            TimeProvider.System,
+            new JobsOptions(),
+            NullLogger<JobSchedulerService>.Instance);
+        var wait = await scheduler.TimeUntilNextRunAsync(CancellationToken.None);
+
+        // The job in 20 minutes, not the deleted one in 5.
+        Assert.InRange(wait, TimeSpan.FromMinutes(19), TimeSpan.FromMinutes(21));
+    }
+
+    [Theory]
+    // Due in 10 minutes -> sleep 10 minutes and a second
+    [InlineData(600, 601)]
+    // Due in 3 hours -> capped at the 60 minute limit
+    [InlineData(3 * 3600, 3600)]
+    // Already overdue -> the shortest sleep, a second
+    [InlineData(-300, 1)]
+    public void Scheduler_WaitUntil_StaysWithinTheLimits(int dueInSeconds, int expectedSeconds)
+    {
+        var now = new DateTime(2026, 12, 6, 10, 0, 0, DateTimeKind.Utc);
+
+        var wait = JobSchedulerService.WaitUntil(now.AddSeconds(dueInSeconds), now, TimeSpan.FromMinutes(60));
+
+        Assert.Equal(TimeSpan.FromSeconds(expectedSeconds), wait);
+    }
+
+    [Fact]
+    public void Scheduler_WaitUntil_NoPlannedJob_SleepsTheLongest()
+    {
+        Assert.Equal(TimeSpan.FromMinutes(60), JobSchedulerService.WaitUntil(null, DateTime.UtcNow, TimeSpan.FromMinutes(60)));
+    }
+
     // --- Cron times ---
 
     [Theory]

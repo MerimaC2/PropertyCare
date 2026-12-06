@@ -58,17 +58,26 @@
     min-width: 0;
   }
 
+  // The readable schedule in the grey "code" box the cron expression used to have.
   .schedule {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-family: 'Roboto Mono', Consolas, monospace;
+    font-size: 0.78rem;
+    background: var(--mat-sys-surface-container-high);
     cursor: help;
   }
 
   .info-icon {
+    flex-shrink: 0;
     font-size: 16px;
     width: 16px;
     height: 16px;
-    vertical-align: text-bottom;
-    margin-left: 2px;
     color: var(--mat-sys-on-surface-variant);
+    margin-left: 8px;
   }
 
   .run-chip {

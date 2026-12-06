@@ -22,7 +22,7 @@
       <dt>Schedule</dt>
       <dd>
         <!-- The readable schedule; the exact cron expression, field by field, is in the tooltip. -->
-        <span class="schedule" [matTooltip]="scheduleDetails(job.schedule)">
+        <span class="schedule" [matTooltip]="scheduleDetails(job.schedule)" matTooltipClass="cron-tooltip">
           {{ scheduleText(job.schedule) }}
           <mat-icon class="info-icon">info_outline</mat-icon>
         </span>

@@ -9,8 +9,10 @@ using PropertyCare.Infrastructure.Database;
 namespace PropertyCare.Infrastructure.Jobs;
 
 /// <summary>
-/// The background scheduler: every few seconds it looks for jobs whose next run has come and runs
-/// them, one after another. It is a hosted service, so it starts and stops with the API.
+/// The background scheduler: it runs the jobs whose next run has come, one after another, and then
+/// sleeps until the next job is due (at most <see cref="JobsOptions.MaxWaitMinutes"/>). So a job runs
+/// on time and the database is only asked when there is something to do. It is a hosted service,
+/// so it starts and stops with the API.
 /// </summary>
 public sealed class JobSchedulerService : BackgroundService
 {
@@ -19,6 +21,12 @@ public sealed class JobSchedulerService : BackgroundService
     private readonly TimeProvider _clock;
     private readonly JobsOptions _options;
     private readonly ILogger<JobSchedulerService> _logger;
+
+    /// <summary>Shortest sleep, so a job that is due again at once can't make the loop spin.</summary>
+    private static readonly TimeSpan MinWait = TimeSpan.FromSeconds(1);
+
+    /// <summary>After a failed check (database down, say) try again in a minute.</summary>
+    private static readonly TimeSpan RetryAfterError = TimeSpan.FromMinutes(1);
 
     public JobSchedulerService(
         IServiceScopeFactory scopes,
@@ -42,22 +50,27 @@ public sealed class JobSchedulerService : BackgroundService
             return;
         }
 
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(Math.Max(5, _options.PollSeconds)));
         try
         {
-            do
+            while (!stoppingToken.IsCancellationRequested)
             {
+                TimeSpan wait;
                 try
                 {
                     await RunDueJobsAsync(stoppingToken);
+                    wait = await TimeUntilNextRunAsync(stoppingToken);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    // A broken tick (database down, say) must not end the scheduler for good.
-                    _logger.LogError(ex, "The job scheduler tick failed.");
+                    // A broken check must not end the scheduler for good.
+                    _logger.LogError(ex, "The job scheduler check failed.");
+                    wait = RetryAfterError;
                 }
+
+                _logger.LogInformation(
+                    "Next job check at {NextCheckUtc:u} (in {Wait}).", _clock.GetUtcNow().Add(wait), wait);
+                await Task.Delay(wait, _clock, stoppingToken);
             }
-            while (await timer.WaitForNextTickAsync(stoppingToken));
         }
         catch (OperationCanceledException)
         {
@@ -65,7 +78,36 @@ public sealed class JobSchedulerService : BackgroundService
         }
     }
 
-    /// <summary>One tick: plan jobs that have no next run yet, then run the ones that are due.</summary>
+    /// <summary>How long to sleep: until the earliest next run of any job, within the limits.</summary>
+    public async Task<TimeSpan> TimeUntilNextRunAsync(CancellationToken ct)
+    {
+        await using var scope = _scopes.CreateAsyncScope();
+        var ctx = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+
+        var earliest = await ctx.ScheduledJobs.IgnoreQueryFilters()
+            .Where(j => !j.IsDeleted && j.NextRunAtUtc != null)
+            .MinAsync(j => j.NextRunAtUtc, ct);
+
+        return WaitUntil(earliest, _clock.GetUtcNow().UtcDateTime, TimeSpan.FromMinutes(Math.Max(1, _options.MaxWaitMinutes)));
+    }
+
+    /// <summary>
+    /// The sleep before the next check: until <paramref name="nextRunUtc"/> plus a second (so the job
+    /// is surely due when the scheduler wakes), never shorter than a second and never longer than
+    /// <paramref name="maxWait"/>. No planned job at all means the longest sleep.
+    /// </summary>
+    public static TimeSpan WaitUntil(DateTime? nextRunUtc, DateTime nowUtc, TimeSpan maxWait)
+    {
+        if (nextRunUtc is null)
+            return maxWait;
+
+        var wait = nextRunUtc.Value - nowUtc + TimeSpan.FromSeconds(1);
+        if (wait < MinWait)
+            return MinWait;
+        return wait > maxWait ? maxWait : wait;
+    }
+
+    /// <summary>One check: plan jobs that have no next run yet, then run the ones that are due.</summary>
     public async Task RunDueJobsAsync(CancellationToken ct)
     {
         var nowUtc = _clock.GetUtcNow().UtcDateTime;

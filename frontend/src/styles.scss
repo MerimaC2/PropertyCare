@@ -260,3 +260,26 @@ body.dark-theme {
 a {
   color: inherit;
 }
+
+// Scheduled jobs: the cron tooltip, the expression on the first line in a code font and the
+// explanation below. The tooltip is drawn in an overlay at the end of <body>, so its style lives here.
+.cron-tooltip .mdc-tooltip__surface {
+  white-space: pre-line;
+  text-align: left;
+  max-width: 320px;
+}
+
+.cron-tooltip .mdc-tooltip__surface::first-line {
+  font-family: 'Roboto Mono', Consolas, monospace;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+// Phones: the filter fields on the list pages (buildings, units, audit log, ...) are 44 px tall
+// instead of 56, so the filters take less of the small screen. Global because `.filter-bar` is
+// used by every list page and Material's density is set with CSS variables on a wrapper.
+@media (max-width: 820px) {
+  .filter-bar {
+    @include mat.theme((density: -3));
+  }
+}

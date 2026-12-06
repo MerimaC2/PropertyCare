@@ -38,6 +38,12 @@ dotnet run --project PropertyCare.API --launch-profile https
 
 - API: https://localhost:7260 (Swagger UI at /swagger in Development)
 - On first run the database is migrated and seeded with demo data automatically.
+  Demo data (users, requests and three scheduled jobs) is only added to an **empty** database.
+  An older `PropertyCareDb` still gets every new table from the migrations, but no demo jobs:
+  delete it (or restore `db-backups/PropertyCareDb.bak`) to start from the full demo data.
+- The scheduled jobs (recurring inspections, a daily reminder about requests left in NEW) run
+  inside the API as a background service, so nothing else needs to be started.
+  *Administrator → System → Scheduled jobs* shows them and can run one at once.
 - Connection string and JWT settings live in `PropertyCare.API/appsettings.Development.json`.
 - First run only — trust the local HTTPS certificate so the browser accepts API calls:
 
@@ -71,4 +77,9 @@ npm start
 ```bash
 cd backend
 dotnet test
+```
+
+```bash
+cd frontend
+npx ng test --watch=false
 ```
