@@ -8,3 +8,27 @@
 td .mat-mdc-outlined-button mat-icon {
   margin-right: 4px;
 }
+
+.title-link {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.description {
+  max-width: 320px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Details icon and Assign button: one row, centred vertically, with some space between them.
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}

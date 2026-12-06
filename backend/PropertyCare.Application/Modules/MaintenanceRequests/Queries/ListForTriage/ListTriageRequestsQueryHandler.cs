@@ -77,6 +77,7 @@ public sealed class ListTriageRequestsQueryHandler
         {
             Id = r.Id,
             Title = r.Title,
+            Description = r.Description,
             BuildingName = r.Building.Name,
             UnitLabel = r.Unit != null ? r.Unit.Label : null,
             PriorityName = r.Priority.Name,

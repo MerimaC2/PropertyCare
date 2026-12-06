@@ -28,6 +28,7 @@ public sealed class ListMyInterventionsQueryHandler
             .Select(w => new InterventionDto
             {
                 WorkOrderId = w.Id,
+                RequestId = w.RequestId,
                 RequestTitle = w.Request.Title,
                 BuildingName = w.Request.Building.Name,
                 StatusName = w.Status.Name,

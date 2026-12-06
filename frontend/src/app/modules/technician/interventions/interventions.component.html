@@ -33,6 +33,10 @@
     <p class="muted no-logs" *ngIf="item.logs.length === 0">No work logged yet.</p>
 
     <div class="card-actions">
+      <a mat-stroked-button [routerLink]="['/technician/requests', item.requestId]">
+        <mat-icon>description</mat-icon>
+        Details
+      </a>
       <button
         mat-flat-button
         *ngFor="let code of item.nextStatusCodes"
