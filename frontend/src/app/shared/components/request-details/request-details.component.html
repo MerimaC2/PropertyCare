@@ -112,6 +112,17 @@
           <mat-icon>sticky_note_2</mat-icon>
           <span>{{ workOrder.note }}</span>
         </div>
+        <button
+          *ngIf="canDownloadPdf"
+          mat-stroked-button
+          class="pdf-button"
+          [disabled]="isDownloadingPdf"
+          (click)="downloadWorkOrderPdf(workOrder.id)"
+        >
+          <mat-spinner *ngIf="isDownloadingPdf" matButtonIcon diameter="18"></mat-spinner>
+          <mat-icon *ngIf="!isDownloadingPdf">picture_as_pdf</mat-icon>
+          Work order PDF
+        </button>
       </ng-container>
       <ng-template #noWorkOrder>
         <p class="muted">Not assigned yet.</p>

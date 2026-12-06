@@ -30,6 +30,15 @@ export type WorkOrderStatusCode =
   | 'COMPLETED'
   | 'CANCELLED';
 
+/** Work order statuses for filters; the codes are the seeded WorkOrderStatus abbreviations. */
+export const WORK_ORDER_STATUS_OPTIONS: { code: WorkOrderStatusCode; name: string }[] = [
+  { code: 'ASSIGNED', name: 'Assigned' },
+  { code: 'IN_PROGRESS', name: 'In progress' },
+  { code: 'ON_HOLD', name: 'On hold' },
+  { code: 'COMPLETED', name: 'Completed' },
+  { code: 'CANCELLED', name: 'Cancelled' }
+];
+
 /** Mirrors the backend ListMyInterventionsQuery. */
 export interface ListMyInterventionsQuery {
   paging: PageRequest;

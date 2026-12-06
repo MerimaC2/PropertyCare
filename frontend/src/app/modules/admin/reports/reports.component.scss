@@ -1,0 +1,49 @@
+@use '../../../shared/styles/page' as *;
+
+.report-card {
+  padding: 20px;
+  border-radius: 12px;
+  max-width: 960px;
+}
+
+.report-title {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+
+  mat-icon {
+    color: #c62828;
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+}
+
+.report-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0 12px;
+}
+
+.range-error {
+  color: var(--mat-sys-error);
+  font-size: 0.85rem;
+  margin: 0 0 12px;
+}
+
+.report-actions {
+  display: flex;
+  justify-content: flex-end;
+}

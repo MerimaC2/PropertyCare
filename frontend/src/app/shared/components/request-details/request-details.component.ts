@@ -3,7 +3,7 @@ import { Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, NgForm, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { forkJoin, of } from 'rxjs';
+import { finalize, forkJoin, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import QRCode from 'qrcode';
 import { MaintenanceRequestsApiService } from '../../../api-services/maintenance-requests/maintenance-requests-api.service';
@@ -12,6 +12,10 @@ import {
   RequestImageDto
 } from '../../../api-services/maintenance-requests/maintenance-requests-api.models';
 import { ToasterService } from '../../../core/services/toaster.service';
+import { APP_ROLES } from '../../../api-services/auth/auth-api.model';
+import { ReportsApiService } from '../../../api-services/reports/reports-api.service';
+import { AuthFacadeService } from '../../../core/services/auth-facade.service';
+import { FileDownloadService } from '../../../core/services/file-download.service';
 
 interface LoadedPhoto {
   image: RequestImageDto;
@@ -40,6 +44,7 @@ export class RequestDetailsComponent implements OnInit, OnDestroy {
   isLoading = false;
   notFound = false;
   isSavingComment = false;
+  isDownloadingPdf = false;
 
   commentControl = new FormControl('', {
     nonNullable: true,
@@ -51,8 +56,33 @@ export class RequestDetailsComponent implements OnInit, OnDestroy {
     private location: Location,
     private api: MaintenanceRequestsApiService,
     private toaster: ToasterService,
+    private authFacade: AuthFacadeService,
+    private reportsApi: ReportsApiService,
+    private downloads: FileDownloadService,
     private cdr: ChangeDetectorRef
   ) {}
+
+  /** The work order PDF is for the people doing and managing the work; the backend checks it too. */
+  get canDownloadPdf(): boolean {
+    return this.authFacade.getCurrentUser()?.role !== APP_ROLES.reporter;
+  }
+
+  downloadWorkOrderPdf(workOrderId: number): void {
+    if (this.isDownloadingPdf) return;
+
+    this.isDownloadingPdf = true;
+    this.cdr.markForCheck();
+
+    this.downloads
+      .save(this.reportsApi.workOrder(workOrderId), `work-order-${workOrderId}.pdf`)
+      .pipe(
+        finalize(() => {
+          this.isDownloadingPdf = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({ error: () => {} }); // the download service already showed the message
+  }
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));

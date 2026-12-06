@@ -14,6 +14,7 @@ import { AssetTypesComponent } from './asset-types/asset-types.component';
 import { AssetTypeDialogComponent } from './asset-types/asset-type-dialog/asset-type-dialog.component';
 import { AssetsComponent } from './assets/assets.component';
 import { AssetDialogComponent } from './assets/asset-dialog/asset-dialog.component';
+import { ReportsComponent } from './reports/reports.component';
 
 @NgModule({
   declarations: [
@@ -29,7 +30,8 @@ import { AssetDialogComponent } from './assets/asset-dialog/asset-dialog.compone
     AssetTypesComponent,
     AssetTypeDialogComponent,
     AssetsComponent,
-    AssetDialogComponent
+    AssetDialogComponent,
+    ReportsComponent
   ],
   imports: [SharedModule, AdminRoutingModule]
 })

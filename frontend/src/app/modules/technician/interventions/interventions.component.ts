@@ -1,13 +1,17 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
+import { finalize } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
 import { InterventionsApiService } from '../../../api-services/interventions/interventions-api.service';
 import {
   InterventionDto,
+  WORK_ORDER_STATUS_OPTIONS,
   WorkOrderStatusCode
 } from '../../../api-services/interventions/interventions-api.models';
+import { ReportsApiService } from '../../../api-services/reports/reports-api.service';
+import { FileDownloadService } from '../../../core/services/file-download.service';
 import { DEFAULT_PAGE_SIZE } from '../../../core/models/paging/page-request';
 import { ToasterService } from '../../../core/services/toaster.service';
 import {
@@ -31,15 +35,6 @@ const STATUS_ACTIONS: Record<WorkOrderStatusCode, StatusAction> = {
   CANCELLED: { label: 'Cancel order', icon: 'block', confirm: 'cancel' }
 };
 
-/** Work order statuses for the filter; the codes are the seeded WorkOrderStatus abbreviations. */
-const STATUS_FILTER_OPTIONS: { code: WorkOrderStatusCode; name: string }[] = [
-  { code: 'ASSIGNED', name: 'Assigned' },
-  { code: 'IN_PROGRESS', name: 'In progress' },
-  { code: 'ON_HOLD', name: 'On hold' },
-  { code: 'COMPLETED', name: 'Completed' },
-  { code: 'CANCELLED', name: 'Cancelled' }
-];
-
 /**
  * Technician's work orders with their logged work, status changes and logging new work.
  * Paged, and filtered by search term, status and the date range the order was created in.
@@ -51,7 +46,7 @@ const STATUS_FILTER_OPTIONS: { code: WorkOrderStatusCode; name: string }[] = [
   standalone: false
 })
 export class InterventionsComponent implements OnInit {
-  readonly statusOptions = STATUS_FILTER_OPTIONS;
+  readonly statusOptions = WORK_ORDER_STATUS_OPTIONS;
 
   filterForm: FormGroup;
   items: InterventionDto[] = [];
@@ -65,11 +60,16 @@ export class InterventionsComponent implements OnInit {
   /** Work order whose status change is in flight, so its buttons cannot be clicked twice. */
   changingId: number | null = null;
 
+  /** Work order whose PDF is being created. */
+  downloadingId: number | null = null;
+
   constructor(
     private formBuilder: FormBuilder,
     private api: InterventionsApiService,
     private dialog: MatDialog,
     private toaster: ToasterService,
+    private reportsApi: ReportsApiService,
+    private downloads: FileDownloadService,
     private cdr: ChangeDetectorRef
   ) {
     this.filterForm = this.formBuilder.group({
@@ -139,6 +139,23 @@ export class InterventionsComponent implements OnInit {
   get hasFilters(): boolean {
     const f = this.filterForm.value;
     return !!(f.search || f.statusCode || f.dateFrom || f.dateTo);
+  }
+
+  downloadPdf(item: InterventionDto): void {
+    if (this.downloadingId !== null) return;
+
+    this.downloadingId = item.workOrderId;
+    this.cdr.markForCheck();
+
+    this.downloads
+      .save(this.reportsApi.workOrder(item.workOrderId), `work-order-${item.workOrderId}.pdf`)
+      .pipe(
+        finalize(() => {
+          this.downloadingId = null;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({ error: () => {} }); // the download service already showed the message
   }
 
   action(code: WorkOrderStatusCode): StatusAction {
