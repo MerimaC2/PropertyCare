@@ -8,6 +8,7 @@ import { NotificationsComponent } from './components/notifications/notifications
 import { RequestPhotosDialogComponent } from './components/request-photos-dialog/request-photos-dialog.component';
 import { RequestDetailsComponent } from './components/request-details/request-details.component';
 import { SettingsComponent } from './components/settings/settings.component';
+import { WorkLogDialogComponent } from './components/work-log-dialog/work-log-dialog.component';
 
 /** Common building blocks shared by all feature modules. */
 @NgModule({
@@ -16,7 +17,8 @@ import { SettingsComponent } from './components/settings/settings.component';
     NotificationsComponent,
     RequestPhotosDialogComponent,
     RequestDetailsComponent,
-    SettingsComponent
+    SettingsComponent,
+    WorkLogDialogComponent
   ],
   imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, MaterialModule],
   exports: [
@@ -29,7 +31,8 @@ import { SettingsComponent } from './components/settings/settings.component';
     NotificationsComponent,
     RequestPhotosDialogComponent,
     RequestDetailsComponent,
-    SettingsComponent
+    SettingsComponent,
+    WorkLogDialogComponent
   ]
 })
 export class SharedModule {}
