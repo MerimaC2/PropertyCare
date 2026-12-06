@@ -1,4 +1,8 @@
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
 
 const isNumber = (value: string): boolean => /^\d+$/.test(value);
 
@@ -33,4 +37,30 @@ export function describeCron(expression: string): string {
     return `On the ${ordinal(+dayOfMonth)} of every month at ${time}`;
   }
   return expression;
+}
+
+/**
+ * Each field of a cron expression in words, for the tooltip next to the readable schedule.
+ *   "0 6 * * 1" -> "0 6 * * 1 · minute 0 · hour 6 · any day of the month · every month · Monday"
+ * Ranges and lists ("1-5", "1,15") are shown as they are, after the field name.
+ */
+export function explainCron(expression: string): string {
+  const parts = expression.trim().split(/\s+/);
+  if (parts.length !== 5) return `Cron: ${expression}`;
+
+  const [minute, hour, dayOfMonth, month, dayOfWeek] = parts;
+  const field = (value: string, any: string, single: (n: number) => string, name: string): string => {
+    if (value === '*') return any;
+    if (isNumber(value)) return single(+value);
+    return `${name} ${value}`;
+  };
+
+  return [
+    parts.join(' '),
+    field(minute, 'every minute', n => `minute ${n}`, 'minute'),
+    field(hour, 'every hour', n => `hour ${n}`, 'hour'),
+    field(dayOfMonth, 'any day of the month', n => `day ${n} of the month`, 'day of the month'),
+    field(month, 'every month', n => MONTH_NAMES[n - 1] ?? `month ${n}`, 'month'),
+    field(dayOfWeek, 'any day of the week', n => DAY_NAMES[n % 7] ?? `weekday ${n}`, 'weekday')
+  ].join(' · ');
 }

@@ -12,7 +12,7 @@ import {
 } from '../../../api-services/scheduled-jobs/scheduled-jobs-api.models';
 import { DEFAULT_PAGE_SIZE } from '../../../core/models/paging/page-request';
 import { ToasterService } from '../../../core/services/toaster.service';
-import { describeCron } from '../../../shared/utils/cron-description';
+import { describeCron, explainCron } from '../../../shared/utils/cron-description';
 
 /**
  * Admin status screen for the background jobs: one card per job (schedule, last and next run,
@@ -152,6 +152,10 @@ export class ScheduledJobsComponent implements OnInit {
 
   scheduleText(schedule: string): string {
     return describeCron(schedule);
+  }
+
+  scheduleDetails(schedule: string): string {
+    return explainCron(schedule);
   }
 
   jobIcon(code: string): string {
