@@ -2,6 +2,7 @@ using PropertyCare.Application.Abstractions;
 using PropertyCare.Application.Common.Exceptions;
 using PropertyCare.Domain.Entities.Identity;
 using PropertyCare.Domain.Entities.Maintenance;
+using PropertyCare.Domain.Entities.System;
 
 namespace PropertyCare.Application.Modules.WorkOrders.Commands.Assign;
 
@@ -90,6 +91,24 @@ public sealed class AssignWorkOrderCommandHandler : IRequestHandler<AssignWorkOr
             });
             maintenanceRequest.StatusId = assignedRequestStatus.Id;
         }
+
+        // 6. Let the reporter and the technician know, in the same save.
+        _ctx.Notifications.Add(new NotificationEntity
+        {
+            TenantId = tenantId,
+            UserId = maintenanceRequest.CreatedByUserId,
+            Type = NotificationType.Assigned,
+            Title = "Request assigned",
+            Message = $"\"{maintenanceRequest.Title}\" was assigned to {technician.FullName}."
+        });
+        _ctx.Notifications.Add(new NotificationEntity
+        {
+            TenantId = tenantId,
+            UserId = technician.Id,
+            Type = NotificationType.Assigned,
+            Title = "New work order",
+            Message = $"You were assigned \"{maintenanceRequest.Title}\"."
+        });
 
         await _ctx.SaveChangesAsync(ct);
 
