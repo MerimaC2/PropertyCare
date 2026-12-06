@@ -129,6 +129,24 @@ body.dark-theme {
   }
 }
 
+// Audit log actions: the colours of New, Completed and Cancelled, so green means "added" and red "removed".
+.action-chip {
+  &.action-created {
+    --pc-chip-bg: #e8f5e9;
+    --pc-chip-fg: #2e7d32;
+  }
+
+  &.action-updated {
+    --pc-chip-bg: #e3f2fd;
+    --pc-chip-fg: #1565c0;
+  }
+
+  &.action-deleted {
+    --pc-chip-bg: #fbe9e7;
+    --pc-chip-fg: #c62828;
+  }
+}
+
 // Same hues, but the pale fill becomes a deep tint of that hue and the text moves to its
 // light end. Every pair stays above the WCAG AA contrast ratio.
 body.dark-theme {
@@ -183,6 +201,23 @@ body.dark-theme {
     &.priority-crit {
       --pc-chip-bg: #55211d;
       --pc-chip-fg: #ff8a80;
+    }
+  }
+
+  .action-chip {
+    &.action-created {
+      --pc-chip-bg: #1e3b23;
+      --pc-chip-fg: #a5d6a7;
+    }
+
+    &.action-updated {
+      --pc-chip-bg: #1b3a5c;
+      --pc-chip-fg: #9ecbff;
+    }
+
+    &.action-deleted {
+      --pc-chip-bg: #47251f;
+      --pc-chip-fg: #ffb4a4;
     }
   }
 }

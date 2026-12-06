@@ -141,6 +141,16 @@
           <div class="timeline-note" *ngIf="step.note">{{ step.note }}</div>
         </li>
       </ol>
+      <a
+        *ngIf="isAdmin"
+        mat-stroked-button
+        class="audit-button"
+        routerLink="/admin/audit-log"
+        [queryParams]="{ requestId: details.id }"
+      >
+        <mat-icon>history</mat-icon>
+        Full audit log
+      </a>
     </mat-card>
 
     <mat-card class="section qr" *ngIf="qrDataUrl">

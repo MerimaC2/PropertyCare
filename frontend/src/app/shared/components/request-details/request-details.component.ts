@@ -62,6 +62,11 @@ export class RequestDetailsComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef
   ) {}
 
+  /** Every change to this request and its work order, on the admin audit log screen. */
+  get isAdmin(): boolean {
+    return this.authFacade.getCurrentUser()?.role === APP_ROLES.administrator;
+  }
+
   /** The work order PDF is for the people doing and managing the work; the backend checks it too. */
   get canDownloadPdf(): boolean {
     return this.authFacade.getCurrentUser()?.role !== APP_ROLES.reporter;
